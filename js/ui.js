@@ -30,6 +30,25 @@ const UI = {
         leaf: '<path d="M20 3C2 1 0 17 9 20c9 3 14-5 11-17ZM4 22 16 8"/>',
         smoke: '<path d="M2 15h20v6H2v-6Zm14 0v6M8 3c-4 5 7 3 3 9m3-10c-4 5 7 3 3 9"/>',
         chart: '<path d="M4 20V12m8 8V4m8 16V8"/>',
+        star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1L12 2Z"/>',
+        circle: '<circle cx="12" cy="12" r="9"/>',
+        square: '<rect x="3" y="3" width="18" height="18" rx="3"/>',
+        diamond: '<path d="m12 2 10 10-10 10L2 12 12 2Z"/>',
+        grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+        layers: '<path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',
+        flag: '<path d="M4 22V3m0 0c6-5 10 5 16 0v11c-6 5-10-5-16 0"/>',
+        puzzle: '<path d="M9 3H3v6c5-3 5 9 0 6v6h6c-3-5 9-5 6 0h6v-6c-5 3-5-9 0-6V3h-6c3 5-9 5-6 0Z"/>',
+        globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/>',
+        lightbulb: '<path d="M8 16c0-3-3-4-3-8a7 7 0 0 1 14 0c0 4-3 5-3 8H8Zm1 3h6m-5 3h4m-2-6V9m-3 0 3 3 3-3"/>',
+        bag: '<path d="M4 7h16l1 14H3L4 7Zm4 0V5a4 4 0 0 1 8 0v2"/>',
+        bed: '<path d="M3 21V5m18 16v-9H3m0 6h18M7 8h4v4H7V8Zm6-3h5a3 3 0 0 1 3 3v4h-8V5Z"/>',
+        monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 22h8m-4-5v5"/>',
+        bank: '<path d="m2 8 10-6 10 6H2Zm1 12h18M2 23h20M5 11v6m7-6v6m7-6v6"/>',
+        receipt: '<path d="m4 2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2v20l-2-2-2 2-2-2-2 2-2-2-2 2-2-2-2 2V2Zm4 6h8m-8 4h8m-8 4h5"/>',
+        percent: '<path d="m4 20 16-16"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/>',
+        book: '<path d="M12 5C9 2 5 2 2 3v17c4-1 7-1 10 2 3-3 6-3 10-2V3c-3-1-7-1-10 2Zm0 0v17M5 7h4m6 0h4M5 11h4m6 0h4"/>',
+        music: '<path d="M9 18V5l12-3v13M9 8l12-3"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="18" cy="15" rx="3" ry="3"/>',
+        baby: '<circle cx="12" cy="13" r="9"/><path d="M12 4c-4-4 5-4 3 1M8 15c2 3 6 3 8 0"/><circle cx="8" cy="11" r=".6"/><circle cx="16" cy="11" r=".6"/>',
         calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/>',
         list: '<path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/>',
         settings: '<path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3H9Z"/><circle cx="12" cy="12" r="3"/>',
@@ -37,9 +56,30 @@ const UI = {
         plus: '<path d="M12 4v16M4 12h16"/>',
         download: '<path d="M12 2v14m-5-5 5 5 5-5M3 16v6h18v-6"/>'
     },
-    labels: { tag:'Бирка',basket:'Продукты',car:'Авто',home:'Дом',briefcase:'Работа',coins:'Сбережения',gift:'Подарки',health:'Здоровье',school:'Образование',wifi:'Связь',food:'Питание',bus:'Транспорт',fuel:'Топливо',shirt:'Одежда',plane:'Путешествия',pet:'Животные',sport:'Спорт',tools:'Ремонт',phone:'Телефон',film:'Развлечения',coffee:'Кофе',shield:'Налоги',heart:'Забота',wallet:'Кошелёк',refresh:'Кэшбэк',droplet:'Коммунальные услуги',leaf:'Природа',smoke:'Привычки',chart:'Проекты' },
+    labels: { basket:'Продукты',car:'Авто',home:'Дом',briefcase:'Работа',coins:'Сбережения',gift:'Подарки',health:'Здоровье',school:'Образование',wifi:'Связь',food:'Питание',bus:'Транспорт',tag:'Бирка',fuel:'Топливо',shirt:'Одежда',plane:'Путешествия',pet:'Животные',sport:'Спорт',tools:'Ремонт',phone:'Телефон',film:'Развлечения',coffee:'Кофе',shield:'Налоги',heart:'Забота',wallet:'Кошелёк',refresh:'Кэшбэк',droplet:'Коммунальные услуги',leaf:'Природа',smoke:'Привычки',chart:'Проекты',bag:'Покупки',bed:'Жильё и отели',monitor:'Техника',bank:'Банк',receipt:'Счета и чеки',percent:'Проценты',book:'Книги',music:'Музыка',baby:'Дети',globe:'Мир',lightbulb:'Идеи',layers:'Слои',grid:'Разделы',star:'Звезда',circle:'Круг',square:'Квадрат',diamond:'Ромб',flag:'Флаг',puzzle:'Пазл' },
     icon(name, className = '') {
         return `<svg class="ui-icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${this.paths[name] || this.paths.tag}</svg>`;
+    },
+    iconOptions(chosen='tag') {
+        return Object.keys(this.labels).map(key=>`<button type="button" role="radio" class="icon-option ${key===chosen?'selected':''}" data-icon="${key}" aria-label="${this.labels[key]}" title="${this.labels[key]}" aria-checked="${key===chosen}" tabindex="${key===chosen?0:-1}">${this.icon(key)}</button>`).join('');
+    },
+    updateIconOptions(grid,type,chosen) {
+        grid.className='icon-grid category-icon-grid '+type;
+        grid.querySelectorAll('[data-icon]').forEach(button=>{
+            const selected=button.dataset.icon===chosen;
+            button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1;
+        });
+    },
+    bindIconOptions(grid,onChoose) {
+        const choose=key=>{if(!this.labels[key])return;onChoose(key);grid.querySelector(`[data-icon="${key}"]`)?.focus();};
+        grid.onclick=event=>{const button=event.target.closest('[data-icon]');if(button)choose(button.dataset.icon);};
+        grid.onkeydown=event=>{
+            const button=event.target.closest('[data-icon]');if(!button)return;
+            const keys=Object.keys(this.labels),index=keys.indexOf(button.dataset.icon),moves={ArrowLeft:-1,ArrowRight:1,ArrowUp:-6,ArrowDown:6};
+            if(!(event.key in moves)&&event.key!=='Home'&&event.key!=='End')return;
+            event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?keys.length-1:(index+moves[event.key]+keys.length)%keys.length;
+            choose(keys[next]);
+        };
     },
     logo() {
         return '<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor" transform="rotate(28 20 20)"><rect x="8" y="5" width="9" height="30" rx="4.5"/><rect x="23" y="5" width="9" height="30" rx="4.5"/></g></svg>';

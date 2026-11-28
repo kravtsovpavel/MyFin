@@ -36,7 +36,8 @@ async function main(){
  assert.match(ctx.ui.categoryIcon({type:'income',name:'Авто',emoji:'icon:sport'}),/category-icon income/);
  assert.match(ctx.ui.categoryIcon({type:'expense',emoji:'<script>steal()</script>'}),/category-icon expense/);
  assert.doesNotMatch(ctx.ui.categoryIcon({emoji:'<script>steal()</script>'}),/script|steal/);
- assert.equal(Object.keys(ctx.ui.labels).length,29);
+ assert.equal(Object.keys(ctx.ui.labels).length,48);
+ for(const key of Object.keys(ctx.ui.labels))assert.ok(ctx.ui.paths[key],`Missing bundled icon: ${key}`);
  vm.runInContext("currentPeriod='month';currentDate=new Date(2026,0,31,12);navigatePeriod(-1)",ctx);assert.equal(vm.runInContext('currentDate.getMonth()',ctx),11);
  const calls=[],data=Array.from({length:2051},(_,i)=>({id:String(i)}));let payload;
  const builder={select(){return this},eq(){return this},gte(){return this},lte(){return this},order(...a){calls.push(['order',...a]);return this},ilike(...a){calls.push(['ilike',...a]);return this},range(from,to){calls.push(['range',from,to]);return Promise.resolve({data:data.slice(from,to+1),count:data.length,error:null})},insert(value){payload=value;return this},update(value){payload=value;return this},single(){return Promise.resolve({data:payload,error:null})}};

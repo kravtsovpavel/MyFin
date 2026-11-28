@@ -10,43 +10,27 @@
 function showCategoryModal(userId,category=null) {
     const edit=Boolean(category);
     let type=category?.type || TRANSACTION_TYPE.INCOME;
-    let chosen=category?.emoji?.startsWith('icon:')&&UI.labels[category.emoji.slice(5)]?category.emoji.slice(5):UI.suggestIcon(category?.name);
-    let manual=edit;
-    const quick=['basket','car','home','briefcase','coins','gift','health','school','wifi','food','bus','tag'];
-    App.showModal(`<div class="modal-header"><h2 class="modal-title">${edit?'Редактировать категорию':'Новая категория'}</h2><button class="modal-close" data-action="close-modal" aria-label="Закрыть">×</button></div>
-      <div class="modal-body"><form id="category-form"><input type="hidden" id="category-id" value="${Utils.escapeHtml(category?.id||'')}"><input type="hidden" id="category-type" value="${type}">
-      <div class="form-group"><label class="form-label">Тип категории</label>${edit?`<p class="${type}">${type==='income'?'Доход':'Расход'}</p>`:`<div class="transaction-type-toggle"><button type="button" class="type-toggle-btn income ${type==='income'?'active':''}" data-type="income">Доход</button><button type="button" class="type-toggle-btn expense ${type==='expense'?'active':''}" data-type="expense">Расход</button></div>`}</div>
+    const stored=category?.emoji?.replace(/^icon:/,'');
+    // Preserve the rendered icon of legacy categories; new ones start with a neutral tag.
+    let chosen=edit?(UI.labels[stored]?stored:UI.suggestIcon(category?.name)):'tag';
+    App.showModal(`<div class="category-mobile-brand">${UI.logo()}<span>MyFin</span></div><div class="modal-header"><h2 class="modal-title">${edit?'Редактировать категорию':'Новая категория'}</h2><button class="modal-close" data-action="close-modal" aria-label="Закрыть"><span class="category-close-desktop" aria-hidden="true">×</span><span class="category-close-mobile" aria-hidden="true">←</span></button></div>
+      <div class="category-modal-scroll"><div class="modal-body"><form id="category-form" data-type="${type}"><input type="hidden" id="category-id" value="${Utils.escapeHtml(category?.id||'')}"><input type="hidden" id="category-type" value="${type}">
+      <div class="form-group category-type-group">${edit?`<p class="category-type-readonly ${type}">Тип категории: ${type==='income'?'Доход':'Расход'}</p>`:`<div class="transaction-type-toggle" role="group" aria-label="Тип категории"><button type="button" class="type-toggle-btn expense ${type==='expense'?'active':''}" data-type="expense" aria-pressed="${type==='expense'}">Расход</button><button type="button" class="type-toggle-btn income ${type==='income'?'active':''}" data-type="income" aria-pressed="${type==='income'}">Доход</button></div>`}</div>
       <div class="form-group"><label class="form-label" for="category-name">Название</label><input type="text" id="category-name" class="form-input" value="${Utils.escapeHtml(category?.name||'')}" placeholder="Например: Продукты" maxlength="50" required></div>
-      <label class="form-label">Иконка</label><div class="icon-preview" id="category-icon-preview"></div><label class="form-label">Быстрый выбор</label><div class="icon-grid ${type}" id="quick-icons"></div>
-      <button type="button" class="btn btn-secondary" id="all-icons-toggle" aria-expanded="false">Все иконки</button><p class="icon-source">Встроенный набор значков</p>
-      <section class="icon-catalog" id="all-icons-panel" hidden><label class="form-label" for="icon-search">Найти иконку</label><input id="icon-search" type="search" class="form-input" placeholder="Продукты, авто, дом…"><div class="icon-grid ${type}" id="all-icons"></div></section></form></div>
-      <div class="modal-footer">${edit?'<button id="delete-category-btn" class="btn btn-danger">Удалить</button>':''}<button class="btn btn-secondary" data-action="close-modal">Отмена</button><button id="save-category-btn" type="submit" form="category-form" class="btn btn-primary">${edit?'Сохранить':'Создать категорию'}</button></div>`);
+      <div class="category-icon-heading"><span class="form-label" id="category-icon-label">Иконка</span><span class="category-icon-count">${Object.keys(UI.labels).length} иконок</span></div><div class="icon-preview category-modal-preview" id="category-icon-preview" aria-live="polite"></div><div class="icon-grid category-icon-grid ${type}" id="category-icons" role="radiogroup" aria-labelledby="category-icon-label">${UI.iconOptions(chosen)}</div></form></div>
+      <div class="modal-footer">${edit?'<button id="delete-category-btn" class="btn btn-danger">Удалить</button>':''}<button class="btn btn-secondary category-cancel" data-action="close-modal">Отмена</button><button id="save-category-btn" type="submit" form="category-form" class="btn btn-income">${edit?'Сохранить изменения':'Создать категорию'}</button></div></div>`);
+    const grid=document.getElementById('category-icons');
     const draw=()=>{
-        document.getElementById('category-icon-preview').innerHTML=`${UI.categoryIcon({type,emoji:'icon:'+chosen})}<p class="text-secondary text-sm">${manual?'Выбрана вами':'Подобрана по названию'}<br>${type==='income'?'Зеленоватый оттенок для доходов':'Красноватый оттенок для расходов'}</p>`;
-        const render=(id,keys)=>{
-            const grid=document.getElementById(id);
-            grid.className='icon-grid '+type;
-            grid.innerHTML=keys.map(key=>`<button type="button" class="icon-option ${key===chosen?'selected':''}" data-icon="${key}" aria-label="${UI.labels[key]}" aria-pressed="${key===chosen}">${UI.icon(key)}</button>`).join('')||'<p class="text-secondary text-sm">Нет совпадений</p>';
-        };
-        render('quick-icons',quick);
-        const search=document.getElementById('icon-search').value.trim().toLowerCase();
-        render('all-icons',Object.keys(UI.labels).filter(key=>UI.labels[key].toLowerCase().includes(search)));
+        document.getElementById('category-icon-preview').innerHTML=`${UI.categoryIcon({type,emoji:'icon:'+chosen})}<div><strong>${UI.labels[chosen]}</strong><p>${type==='income'?'Зеленоватый оттенок для доходов':'Красноватый оттенок для расходов'}</p></div>`;
+        document.getElementById('category-form').dataset.type=type;
+        UI.updateIconOptions(grid,type,chosen);
     };
     draw();
-    document.getElementById('category-name').oninput=e=>{if(!manual){chosen=UI.suggestIcon(e.target.value);draw();}};
     document.querySelectorAll('#category-form [data-type]').forEach(button=>button.onclick=()=>{
         type=button.dataset.type;document.getElementById('category-type').value=type;
-        document.querySelectorAll('#category-form [data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===type));draw();
+        document.querySelectorAll('#category-form [data-type]').forEach(b=>{const active=b.dataset.type===type;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});draw();
     });
-    const choose=e=>{const button=e.target.closest('[data-icon]');if(button&&UI.labels[button.dataset.icon]){chosen=button.dataset.icon;manual=true;draw();}};
-    document.getElementById('quick-icons').onclick=choose;
-    document.getElementById('all-icons').onclick=choose;
-    document.getElementById('icon-search').oninput=draw;
-    document.getElementById('all-icons-toggle').onclick=e=>{
-        const panel=document.getElementById('all-icons-panel');panel.hidden=!panel.hidden;
-        e.currentTarget.setAttribute('aria-expanded',String(!panel.hidden));
-        if(!panel.hidden)document.getElementById('icon-search').focus();
-    };
+    UI.bindIconOptions(grid,key=>{chosen=key;draw();});
     document.getElementById('category-form').onsubmit=async e=>{
         e.preventDefault();
         const name=document.getElementById('category-name').value.trim();
