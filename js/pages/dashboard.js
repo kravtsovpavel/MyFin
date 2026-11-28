@@ -3,7 +3,7 @@ async function renderDashboard() {
     const currency = Auth.getProfile()?.currency || 'RUB';
     const { year, month } = Utils.getCurrentYearMonth();
     const asOf = new Date().toLocaleDateString('ru-RU', {day:'numeric',month:'long'});
-    root.innerHTML = `<div class="dashboard-page"><header class="home-heading"><div class="home-period"><h1>${Utils.getMonthName(month)} ${year}</h1><p>По ${asOf}</p></div><div class="page-actions"><button id="add-income-btn" class="btn btn-income"><span aria-hidden="true">+</span> Доход</button><button id="add-expense-btn" class="btn btn-expense"><span aria-hidden="true">−</span> Расход</button></div></header>
+    root.innerHTML = `<div class="dashboard-page"><header class="home-heading"><div class="home-period"><h1>${Utils.getMonthName(month)} ${year}</h1><p>${asOf}</p></div><div class="page-actions"><button id="add-income-btn" class="btn btn-income"><span aria-hidden="true">+</span> Доход</button><button id="add-expense-btn" class="btn btn-expense"><span aria-hidden="true">−</span> Расход</button></div></header>
         <div class="dashboard-summary"><section class="summary-card home-metrics" aria-label="Итоги месяца"><div class="home-totals">
           <div><div class="label">Доходы</div><div id="income-amount" class="value income">—</div></div>
           <div><div class="label">Расходы</div><div id="expense-amount" class="value expense">—</div></div>

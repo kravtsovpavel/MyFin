@@ -9,12 +9,6 @@ body:has(.dashboard-page) {
     background:radial-gradient(ellipse at 42% 0%,#26313b 0%,#1c252e 45%,#141c25 100%);
     background-attachment:fixed;
 }
-body:has(.dashboard-page) .top-nav {
-    height:64px;
-    padding-inline:max(24px,calc((100vw - 1240px)/2));
-    background:linear-gradient(110deg,#232d37,#1b242d);
-    border-bottom-color:var(--border);
-}
 body:has(.dashboard-page) .main-content {
     max-width:1288px;
     padding:20px 24px 48px;
@@ -110,10 +104,6 @@ body:has(.dashboard-page) .main-content {
     .dashboard-page .transactions-header a {font-size:12px;}
 }
 @media(max-width:767px) {
-    body:has(.dashboard-page) .mobile-app-header {height:calc(52px + env(safe-area-inset-top));padding-inline:16px;background:linear-gradient(110deg,#26313b,#1d2730);}
-    body:has(.dashboard-page) .mobile-brand-text {font-size:25px;font-weight:700;}
-    body:has(.dashboard-page) .mobile-app-header .brand-mark {width:28px;height:28px;}
-    body:has(.dashboard-page) .bottom-nav {background:linear-gradient(110deg,#222d37,#1b252e);border-top:1px solid #586777;border-radius:13px 13px 0 0;}
     body:has(.dashboard-page) .main-content {padding:calc(64px + env(safe-area-inset-top)) 14px calc(94px + env(safe-area-inset-bottom));}
     /* Override the legacy mobile header spacing retained by other routes. */
     body:has(.dashboard-page) .main-content {padding-top:calc(64px + env(safe-area-inset-top))!important;}
@@ -151,8 +141,6 @@ body:has(.dashboard-page) .main-content {
     .dashboard-page .detail-values {flex-direction:column;align-items:flex-end;gap:3px;font-size:14px;}
     .dashboard-page .detail-percent {font-size:11px;}
     .dashboard-page .detail-progress {height:8px;}
-    .dashboard-page .dashboard-expense .detail-row {min-height:48px;padding-block:6px;row-gap:4px;}
-    .dashboard-page .dashboard-expense .detail-values {flex-direction:row;align-items:baseline;gap:7px;}
     .dashboard-page .transactions-header {padding:10px 12px;}
     .dashboard-page .transactions-title {font-size:18px;}
     .dashboard-page .transactions-header a {font-size:11px;}

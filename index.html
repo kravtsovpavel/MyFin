@@ -19,7 +19,7 @@
     <script src="vendor/supabase-2.119.2.js"></script>
     <script src="vendor/xlsx-0.20.3.full.min.js"></script>
     <!-- Стили -->
-    <link rel="stylesheet" href="css/styles.css?v=graphite-1"><link rel="stylesheet" href="css/graphite.css?v=graphite-1"><link rel="stylesheet" href="css/home.css?v=home-2">
+    <link rel="stylesheet" href="css/styles.css?v=graphite-1"><link rel="stylesheet" href="css/graphite.css?v=graphite-1"><link rel="stylesheet" href="css/home.css?v=home-3"><link rel="stylesheet" href="css/navigation.css?v=nav-1">
 </head>
 <body>
     <!-- Экран входа -->
@@ -43,23 +43,23 @@
     <!-- Основное приложение -->
     <div id="app" class="app-container" style="display: none;">
         <!-- Верхняя навигация (desktop) -->
-        <nav class="top-nav">
+        <nav class="top-nav" aria-label="Основная навигация"><div class="top-nav-inner">
             <div class="nav-brand">
                 <img class="brand-mark" src="assets/brand-mark.svg" alt="" width="34" height="34">
                 <span class="nav-brand-text">MyFin</span>
             </div>
             <div class="nav-links">
-                <a href="#/dashboard" class="nav-link" data-page="dashboard">Главная</a>
-                <a href="#/analytics" class="nav-link" data-page="analytics">Аналитика</a>
-                <a href="#/calendar" class="nav-link" data-page="calendar">Календарь</a>
-                <a href="#/transactions" class="nav-link" data-page="transactions">Операции</a>
-                <a href="#/settings" class="nav-link" data-page="settings">Настройки</a>
+                <a href="#/dashboard" class="nav-link" data-page="dashboard"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-8 9 8v11h-7v-7h-4v7H3Z"/></svg><span>Главная</span></a>
+                <a href="#/analytics" class="nav-link" data-page="analytics"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M4 20V12m8 8V4m8 16V8"/></svg><span>Аналитика</span></a>
+                <a href="#/calendar" class="nav-link" data-page="calendar"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><span>Календарь</span></a>
+                <a href="#/transactions" class="nav-link" data-page="transactions"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg><span>Операции</span></a>
+                <a href="#/settings" class="nav-link" data-page="settings"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3H9Z"/><circle cx="12" cy="12" r="3"/></svg><span>Настройки</span></a>
             </div>
             <div class="nav-user">
                 <span id="user-email"></span>
                 <button id="logout-btn" class="logout-btn">Выйти</button>
             </div>
-        </nav>
+        </div></nav>
 
         <header class="mobile-app-header"><img class="brand-mark" src="assets/brand-mark.svg" alt="" width="34" height="34"><span class="mobile-brand-text">MyFin</span></header>
         <!-- Основной контент -->
@@ -117,7 +117,7 @@
     <script src="js/datepicker.js?v=graphite-1"></script>
     <script src="js/router.js?v=graphite-1"></script>
     <script src="js/pages/login.js?v=graphite-1"></script>
-    <script src="js/pages/dashboard.js?v=home-2"></script>
+    <script src="js/pages/dashboard.js?v=home-3"></script>
     <script src="js/pages/analytics.js?v=graphite-1"></script>
     <script src="js/pages/calendar.js?v=graphite-1"></script>
     <script src="js/pages/transactions.js?v=graphite-1"></script>
