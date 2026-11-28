@@ -20,15 +20,12 @@ class Chart{
 }
 const transaction=(amount,type,date,category_id,name)=>({amount,type,transaction_date:date,category_id,category:{name}});
 const rows=[transaction(.1,'income','2026-01-01','salary','Зарплата'),transaction(.2,'income','2026-01-02','salary','Зарплата'),transaction(.05,'expense','2026-01-02','home','Дом'),transaction(10,'expense','2026-02-01','home','Дом'),transaction(100,'income','2026-11-24','salary','Зарплата'),transaction(20,'expense','2026-11-25','food','Продукты')];
-let monthlyBudgetCalls=[];
-const API={async getTransactionsByPeriod(user,from,to){return rows.filter(t=>t.transaction_date>=from&&t.transaction_date<=to)},async getMonthlyStats(user,year,month){monthlyBudgetCalls.push([year,month]);return {expense:135}}};
+const API={async getTransactionsByPeriod(user,from,to){return rows.filter(t=>t.transaction_date>=from&&t.transaction_date<=to)}};
 const ctx=vm.createContext({console,Date:FixedDate,document,Chart,API,APP_CONFIG:{CURRENCIES:[{code:'RUB',symbol:'₽'}]},Auth:{getUserId:()=> 'qa',getProfile:()=>({currency:'RUB',monthly_budget:1000})},App:{showToast(message){throw Error(message)}},window:{innerWidth:390,matchMedia:()=>({matches:true})}});
 for(const file of ['js/utils.js','js/ui.js','js/analytics-model.js','js/pages/analytics.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
 async function main(){
  await ctx.renderAnalytics();
  assert.equal(nodes.get('analytics-page').dataset.period,'month');
- assert.ok(nodes.get('analytics-context').innerHTML.includes('20 ₽'),'month budget uses that month, not week or annual expense');
- assert.equal(monthlyBudgetCalls.length,0,'monthly budget reuses monthly totals');
  let trend=charts.get('analytics-line-chart').config;
  assert.equal(trend.data.labels.length,30);
  for(const line of trend.data.datasets){assert.equal(line.cubicInterpolationMode,'monotone');assert.equal(line.spanGaps,false);assert.equal(line.fill,false)}
@@ -47,9 +44,8 @@ async function main(){
  assert.ok(nodes.get('report-preview').textContent.startsWith('Период: 2026\n'));assert.equal(nodes.get('copy-report-btn').disabled,false);assert.equal(typeof nodes.get('copy-report-btn').onclick,'function');
  ctx.selectYearMonth(1);assert.ok(nodes.get('year-details').innerHTML.includes('Февраль'));assert.ok(nodes.get('year-details').innerHTML.includes('-10 ₽'));
  vm.runInContext("currentPeriod='week';currentDate=new Date(2026,10,28)",ctx);await ctx.loadAnalyticsData('qa','RUB');
- assert.deepEqual(monthlyBudgetCalls,[[2026,11]],'weekly view retrieves actual month spending for monthly budget');assert.ok(nodes.get('analytics-context').innerHTML.includes('135 ₽'));
  assert.equal(nodes.get('year-table-panel').hidden,true);assert.equal(nodes.get('year-details').hidden,true);assert.equal(charts.get('analytics-line-chart').data.labels.length,7);
  const labels=ctx.comparisonPeriodLabels('year',new FixedDate(2026,10,28),new FixedDate(2026,10,28));assert.match(labels.previous,/2025/);assert.match(labels.note,/разной длины/);
- console.log('Analytics view tests passed: monthly budget, smooth unaltered series, legend toggles, all 12 months, monthly balances, annual report/comparison, week budget');
+ console.log('Analytics view tests passed: smooth unaltered series, legend toggles, all 12 months, monthly balances, annual report/comparison and week view');
 }
 main().catch(error=>{console.error(error);process.exitCode=1});

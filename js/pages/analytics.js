@@ -118,7 +118,7 @@ async function renderAnalytics() {
     document.getElementById('main-content').innerHTML=`<div id="analytics-page" class="analytics-page" data-period="${currentPeriod}">
       <header class="analytics-heading"><h1>Аналитика</h1><div class="period-buttons">${['week','month','year'].map((p,i)=>`<button class="period-btn ${p===currentPeriod?'active':''}" data-period="${p}" data-action="switch-period">${['Неделя','Месяц','Год'][i]}</button>`).join('')}</div>
       <div class="period-navigation"><button id="prev-period-btn" class="period-nav-btn" data-action="previous-period" aria-label="Предыдущий период">‹</button><div id="period-title" class="period-title"></div><button id="next-period-btn" class="period-nav-btn" data-action="next-period" aria-label="Следующий период">›</button></div><p id="analytics-period-note" class="period-note"></p></header>
-      <div class="analytics-overview"><section id="analytics-totals" class="summary-card summary-metrics" aria-label="Итоги периода"></section><section id="analytics-context" class="card analytics-context"></section></div>
+      <div class="analytics-overview"><section id="analytics-totals" class="summary-card summary-metrics" aria-label="Итоги периода"></section></div>
       <section class="chart-wrapper analytics-trend"><div class="analytics-card-heading"><h2 class="chart-title" id="trend-title">Динамика доходов и расходов</h2><div class="trend-legend" id="trend-legend" aria-label="Серии графика"><button type="button" data-series="0" aria-pressed="true"><i class="income-swatch"></i>Доходы</button><button type="button" data-series="1" aria-pressed="true"><i class="expense-swatch"></i>Расходы</button><button type="button" id="balance-legend" data-series="2" aria-pressed="true" hidden><i class="balance-swatch"></i>Баланс</button></div></div><div class="trend-canvas"><canvas id="analytics-line-chart" role="img" aria-label="Динамика доходов и расходов"></canvas></div></section>
       <section id="year-details" class="card year-details" hidden aria-live="polite"></section>
       <div class="analytics-content"><section id="year-table-panel" class="card annual-table-panel" hidden><div id="year-table-container"></div></section>
@@ -146,16 +146,14 @@ async function loadAnalyticsData(userId,currency) {
     document.querySelectorAll('.period-btn').forEach(b=>{b.classList.toggle('active',b.dataset.period===period);b.setAttribute('aria-pressed',String(b.dataset.period===period));});
     for(const id of ['year-details','year-table-panel','structure-heading','balance-legend'])document.getElementById(id).hidden=period!=='year';
     try {
-        const [transactions,previous,monthStats]=await Promise.all([
+        const [transactions,previous]=await Promise.all([
             API.getTransactionsByPeriod(userId,dates.startDate,dates.endDate),
-            API.getTransactionsByPeriod(userId,dates.prevStartDate,dates.prevEndDate),
-            period==='week'?API.getMonthlyStats(userId,date.getFullYear(),date.getMonth()+1):Promise.resolve(null)
+            API.getTransactionsByPeriod(userId,dates.prevStartDate,dates.prevEndDate)
         ]);
         if(version!==analyticsLoadVersion||document.getElementById('analytics-page')!==root)return;
         const stats=calculateStats(transactions),prevStats=calculateStats(previous),unfinished=dates.endDate>Utils.getTodayDateString();
         document.getElementById('analytics-period-note').textContent=unfinished?`По ${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} · ${period==='month'?'Месяц':period==='year'?'Год':'Неделя'} не завершён`:'Период завершён';
         document.getElementById('analytics-totals').innerHTML=['income','expense','balance'].map((key,i)=>`<div><div class="label">${['Доходы','Расходы',period==='year'?'Баланс за год':period==='month'?'Итог месяца':'Итог недели'][i]}</div><div class="value ${key==='balance'?(stats.balance<0?'expense':'income'):key}">${Utils.formatAmount(stats[key],currency)}</div></div>`).join('');
-        renderAnalyticsContext(period,monthStats||stats,currency,date);
         const shifted=new Date(date);
         shifted.setDate(1);
         if(period==='year')shifted.setFullYear(shifted.getFullYear()+1);
@@ -173,16 +171,6 @@ async function loadAnalyticsData(userId,currency) {
         console.error('Analytics load failed',error);
         if(version===analyticsLoadVersion)App.showToast('Не удалось загрузить аналитику','error');
     }
-}
-function renderAnalyticsContext(period,stats,currency,date) {
-    const container=document.getElementById('analytics-context');
-    if(period==='year'){
-        container.innerHTML=`<h2>Баланс месяца</h2><p>Доходы минус расходы конкретного месяца</p><div class="balance-explanation"><span class="income">+ Доходы</span><span class="expense">− Расходы</span></div>`;
-        return;
-    }
-    const budget=Number(Auth.getProfile()?.monthly_budget)||0;
-    container.innerHTML=`<div class="analytics-budget-title"><h2>Месячный бюджет</h2><span>${Utils.getMonthName(date.getMonth()+1)} ${date.getFullYear()}</span></div>`+
-        (budget?`<div class="analytics-budget-lines"><div><span>Лимит</span><span>${Utils.formatAmount(budget,currency)}</span></div><div><span>Израсходовано</span><span>${Utils.formatAmount(stats.expense,currency)}</span></div><div><span>${stats.expense>budget?'Превышение':'Осталось'}</span><strong class="${stats.expense>budget?'expense':'income'}">${Utils.formatAmount(Math.abs(budget-stats.expense),currency)}</strong></div></div><div class="analytics-budget-meter"><div><span class="${stats.expense>=budget?'over-budget':''}" style="width:${Math.min(100,stats.expense/budget*100)}%"></span></div><span>${Math.round(stats.expense/budget*100)}%</span></div>`:`<p class="period-note">Бюджет не задан</p><a href="#/settings">Установить бюджет →</a>`);
 }
 async function renderLineChart(userId,transactions=null) {
     const canvas=document.getElementById('analytics-line-chart');
