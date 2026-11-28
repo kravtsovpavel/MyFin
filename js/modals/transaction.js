@@ -1,36 +1,34 @@
 async function showTransactionModal(type=null,transaction=null,preferredDate=null) {
     const userId=Auth.getUserId(),edit=Boolean(transaction),currency=Auth.getProfile()?.currency||'RUB';
-    let all,recent=[];
+    let all;
     try{all=await API.getCategories(userId);Storage.setCategoriesCache(userId,all);}catch(error){all=Storage.getCategoriesCache(userId)?.data;if(!all){App.showToast('Не удалось загрузить категории','error');return;}}
-    try{recent=await API.getTransactions(userId,20);}catch{}
     let selectedType=transaction?.type||type||'expense',selectedCategoryId=transaction?.category_id||null;
     const date=transaction?.transaction_date||preferredDate||Utils.getTodayDateString();
-    App.showModal(`<div class="modal-header"><h2 class="modal-title">${edit?'Редактировать операцию':'Новая операция'}</h2><button class="modal-close" data-action="close-modal" aria-label="Закрыть">×</button></div>
-      <div class="modal-body"><form id="transaction-form">
-      <div class="form-group"><label class="form-label">Тип операции</label><div class="transaction-type-toggle"><button type="button" class="type-toggle-btn expense ${selectedType==='expense'?'active':''}" data-type="expense">Расход</button><button type="button" class="type-toggle-btn income ${selectedType==='income'?'active':''}" data-type="income">Доход</button></div></div>
-      <div class="form-group"><label class="form-label" for="transaction-amount">Сумма, ${Utils.escapeHtml(APP_CONFIG.CURRENCIES.find(c=>c.code===currency)?.symbol||'₽')}</label><input type="number" class="form-input" id="transaction-amount" value="${Utils.escapeHtml(transaction?.amount??'')}" inputmode="decimal" placeholder="0" min="0.01" max="9999999999.99" step="0.01" required></div>
-      <div class="form-group"><label class="form-label" for="transaction-category">Категория</label><select id="transaction-category" class="form-select"></select><div class="recent-category-chips" id="recent-category-chips" aria-label="Недавние категории"></div></div>
+    App.showModal(`<div class="transaction-mobile-brand">${UI.logo()}<span>MyFin</span></div><div class="modal-header"><h2 class="modal-title">${edit?'Редактировать операцию':'Новая операция'}</h2><button class="modal-close" data-action="close-modal" aria-label="Закрыть"><span class="transaction-close-desktop" aria-hidden="true">×</span><span class="transaction-close-mobile" aria-hidden="true">←</span></button></div>
+      <div class="transaction-modal-scroll"><div class="modal-body"><form id="transaction-form" data-type="${selectedType}">
+      <div class="form-group transaction-type-group"><div class="transaction-type-toggle" role="group" aria-label="Тип операции"><button type="button" class="type-toggle-btn expense ${selectedType==='expense'?'active':''}" data-type="expense" aria-pressed="${selectedType==='expense'}">Расход</button><button type="button" class="type-toggle-btn income ${selectedType==='income'?'active':''}" data-type="income" aria-pressed="${selectedType==='income'}">Доход</button></div></div>
+      <div class="form-group transaction-amount-group"><label class="form-label" for="transaction-amount">Сумма, ${Utils.escapeHtml(APP_CONFIG.CURRENCIES.find(c=>c.code===currency)?.symbol||'₽')}</label><input type="number" class="form-input" id="transaction-amount" value="${Utils.escapeHtml(transaction?.amount??'')}" inputmode="decimal" placeholder="0" min="0.01" max="9999999999.99" step="0.01" required></div>
+      <div class="form-group"><label class="form-label" for="transaction-category">Категория</label><div class="transaction-category-field"><span id="transaction-category-icon" class="transaction-selected-icon" hidden aria-hidden="true"></span><select id="transaction-category" class="form-select"></select></div></div>
       <section id="inline-category-panel" class="form-group" hidden><label class="form-label" for="inline-category-name">Название новой категории</label><input id="inline-category-name" type="text" maxlength="50" class="form-input" placeholder="Например: Продукты"><button type="button" id="inline-category-create" class="btn btn-secondary mt-sm">Создать категорию</button><p class="icon-source">Иконка подбирается по названию. Изменить её можно в настройках категорий.</p></section>
-      <div class="form-group"><label class="form-label" for="transaction-date">Дата</label><input type="date" id="transaction-date" class="form-input" value="${Utils.escapeHtml(date)}" max="${Utils.getTodayDateString()}" required></div>
-      <div class="form-group"><label class="form-label" for="transaction-comment">Комментарий</label><textarea id="transaction-comment" class="form-textarea" rows="3" maxlength="200" placeholder="Добавьте заметку">${Utils.escapeHtml(transaction?.comment||'')}</textarea><p class="text-secondary text-xs mt-sm" id="comment-length">${transaction?.comment?.length||0}/200</p></div></form></div>
-      <div class="modal-footer">${edit?'<button id="delete-transaction-btn" class="btn btn-danger">Удалить</button>':''}<button class="btn btn-secondary" data-action="close-modal">Отмена</button><button type="submit" form="transaction-form" id="save-transaction-btn" class="btn btn-primary">Сохранить</button></div>`);
+      <div class="form-group"><label class="form-label" for="transaction-date">Дата</label><div class="transaction-date-field">${UI.icon('calendar')}<input type="date" id="transaction-date" class="form-input" value="${Utils.escapeHtml(date)}" max="${Utils.getTodayDateString()}" required></div></div>
+      <div class="form-group transaction-comment-group"><label class="form-label" for="transaction-comment">Комментарий</label><div class="transaction-comment-field"><textarea id="transaction-comment" class="form-textarea" rows="3" maxlength="200" placeholder="Добавьте заметку">${Utils.escapeHtml(transaction?.comment||'')}</textarea><p id="comment-length">${transaction?.comment?.length||0}/200</p></div></div></form></div>
+      <div class="modal-footer">${edit?'<button id="delete-transaction-btn" class="btn btn-danger">Удалить</button>':''}<button class="btn btn-secondary transaction-cancel" data-action="close-modal">Отмена</button><button type="submit" form="transaction-form" id="save-transaction-btn" class="btn btn-primary">Сохранить</button></div></div>`);
     const select=document.getElementById('transaction-category');
     const draw=()=>{
         const cats=all.filter(c=>c.type===selectedType);
         select.innerHTML=`<option value="">${edit&&!transaction.category_id?'Без категории':'Выберите категорию'}</option>`+cats.map(c=>`<option value="${Utils.escapeHtml(c.id)}">${Utils.escapeHtml(c.name)}</option>`).join('')+'<option value="__new">+ Новая категория</option>';
         select.value=cats.some(c=>c.id===selectedCategoryId)?selectedCategoryId:'';
-        const ids=[...new Set(recent.filter(t=>t.type===selectedType&&t.category_id).map(t=>t.category_id))].slice(0,3);
-        const chips=cats.filter(c=>ids.includes(c.id));
-        const box=document.getElementById('recent-category-chips');
-        box.innerHTML=chips.map(c=>`<button type="button" data-category="${Utils.escapeHtml(c.id)}" class="${selectedCategoryId===c.id?'selected':''}">${UI.categoryIcon(c)}${Utils.escapeHtml(c.name)}</button>`).join('');
-        box.onclick=e=>{const chip=e.target.closest('[data-category]');if(chip){selectedCategoryId=chip.dataset.category;draw();}};
+        const category=cats.find(c=>c.id===selectedCategoryId),icon=document.getElementById('transaction-category-icon');
+        icon.hidden=!category;icon.innerHTML=category?UI.categoryIcon(category,selectedType):'';
+        document.getElementById('transaction-form').dataset.type=selectedType;
+        document.getElementById('save-transaction-btn').textContent=edit?'Сохранить изменения':selectedType==='income'?'Сохранить доход':'Сохранить расход';
     };
     window._setSelectedCategory=id=>{selectedCategoryId=id;};
     draw();
     document.querySelectorAll('#transaction-form [data-type]').forEach(button=>button.onclick=()=>{
         selectedType=button.dataset.type;
         window._setSelectedCategory(null);
-        document.querySelectorAll('#transaction-form [data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===selectedType));
+        document.querySelectorAll('#transaction-form [data-type]').forEach(b=>{const active=b.dataset.type===selectedType;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
         document.getElementById('inline-category-panel').hidden=true;
         draw();
     });
@@ -38,6 +36,7 @@ async function showTransactionModal(type=null,transaction=null,preferredDate=nul
         const create=select.value==='__new';
         document.getElementById('inline-category-panel').hidden=!create;
         selectedCategoryId=create?null:select.value||null;
+        if(create)document.getElementById('transaction-category-icon').hidden=true;
         if(create)document.getElementById('inline-category-name').focus();
         else draw();
     };

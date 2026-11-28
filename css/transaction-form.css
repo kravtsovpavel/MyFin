@@ -1,0 +1,82 @@
+/* Scoped to the operation dialog; other modal layouts remain independent. */
+#modal-overlay:has(#transaction-form) {background:#0b141bb3;}
+#modal-container:has(#transaction-form) {
+    --income:#86d8ad;--expense:#f49384;--text-primary:#f3f4f7;--text-secondary:#c2ccda;--border:#43515e;
+    width:600px;max-width:100%;max-height:calc(100dvh - 48px);padding:0;
+    display:flex;flex-direction:column;overflow:hidden;border:1px solid #65717f;border-radius:14px;
+    background:linear-gradient(115deg,#2b3641,#202a33);box-shadow:0 22px 80px #0007;
+}
+#modal-container:has(#transaction-form) [hidden] {display:none!important;}
+#modal-container:has(#transaction-form) .modal-header {flex-shrink:0;gap:14px;padding:22px 26px 12px;margin:0;border:0;background:transparent;}
+#modal-container:has(#transaction-form) .modal-title {font-family:'Golos Text',system-ui,sans-serif;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.025em;color:var(--text-primary);margin:0;}
+#modal-container:has(#transaction-form) .modal-close {display:flex;align-items:center;justify-content:center;flex-shrink:0;width:36px;height:36px;padding:0;font-size:30px;color:var(--text-primary);}
+.transaction-mobile-brand,.transaction-close-mobile {display:none;}
+.transaction-modal-scroll {min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#586777 transparent;}
+#modal-container:has(#transaction-form) .modal-body {margin:0;padding:12px 26px 18px;}
+#transaction-form .form-group {display:grid;grid-template-columns:128px minmax(0,1fr);align-items:center;gap:14px;margin:0 0 17px;min-width:0;}
+#transaction-form .transaction-type-group {display:block;margin-bottom:22px;}
+#transaction-form .form-label {font-size:16px;line-height:1.3;font-weight:500;margin:0;color:var(--text-primary);}
+#transaction-form .transaction-type-toggle {display:grid;grid-template-columns:1fr 1fr;gap:0;padding:2px;margin:0;border:1px solid #65717f;border-radius:11px;background:#25303a;}
+#transaction-form .type-toggle-btn {min-height:44px;padding:8px 14px;font-size:18px;line-height:1.2;font-weight:500;border:0;border-radius:8px;background:transparent;color:var(--text-primary);}
+#transaction-form .type-toggle-btn.expense.active {background:linear-gradient(110deg,#f6ac9b,#f18e80);color:#34231f;font-weight:700;}
+#transaction-form .type-toggle-btn.income.active {background:linear-gradient(110deg,#80d3a5,#96dfba);color:#173329;font-weight:700;}
+#transaction-form .form-input,#transaction-form .form-select,#transaction-form .form-textarea {width:100%;min-width:0;min-height:44px;border:1px solid #65717f;border-radius:9px;background:linear-gradient(110deg,#303b47,#26313b);font-size:16px;line-height:1.3;color:var(--text-primary);padding:10px 13px;}
+#transaction-form .form-input::placeholder,#transaction-form .form-textarea::placeholder {color:#b9c5d5;}
+#transaction-form #transaction-amount {height:56px;font-size:32px;font-weight:600;padding:7px 15px;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield;}
+#transaction-amount::-webkit-inner-spin-button,#transaction-amount::-webkit-outer-spin-button {appearance:none;margin:0;}
+.transaction-category-field,.transaction-date-field,.transaction-comment-field {position:relative;min-width:0;}
+#transaction-form .form-select {appearance:none;padding-right:36px;}
+.transaction-category-field::after,.transaction-date-field::after {content:'⌄';position:absolute;right:14px;top:50%;transform:translateY(-57%);font-size:22px;line-height:1;color:#e6edf8;pointer-events:none;}
+.transaction-selected-icon {position:absolute;left:9px;top:50%;transform:translateY(-50%);pointer-events:none;}
+.transaction-selected-icon .category-icon {width:30px;height:30px;border-radius:7px;}
+.transaction-selected-icon .ui-icon {width:20px;height:20px;}
+#transaction-form .transaction-category-field:has(.transaction-selected-icon:not([hidden])) select {padding-left:49px;}
+.transaction-date-field>.ui-icon {position:absolute;left:14px;top:50%;transform:translateY(-50%);width:21px;height:21px;color:#e6edf8;pointer-events:none;}
+#transaction-form #transaction-date {padding-left:44px;padding-right:12px;}
+#transaction-date::-webkit-calendar-picker-indicator {opacity:0;width:22px;cursor:pointer;}
+#transaction-form .transaction-comment-group {align-items:start;margin-bottom:0;}
+#transaction-form .transaction-comment-group>.form-label {padding-top:11px;}
+#transaction-form .form-textarea {display:block;height:104px;min-height:104px;max-height:240px;resize:vertical;padding:11px 13px 31px;}
+#transaction-form #comment-length {position:absolute;right:13px;bottom:9px;margin:0;font-size:12px;line-height:1.2;color:#e0e7f2;pointer-events:none;}
+#transaction-form #inline-category-panel {grid-template-columns:1fr;gap:8px;padding:13px;background:#ffffff04;border:1px solid var(--border);border-radius:9px;}
+#transaction-form #inline-category-panel .btn {font-size:14px;min-height:40px;margin:0;}
+#transaction-form .icon-source {font-size:12px;color:var(--text-secondary);margin:0;}
+#modal-container:has(#transaction-form) .modal-footer {position:static;display:flex;flex-shrink:0;justify-content:flex-end;gap:12px;padding:0 26px 24px;margin:0;border:0;background:transparent;}
+#modal-container:has(#transaction-form) .modal-footer .btn {min-height:46px;padding:10px 18px;font-size:17px;line-height:1.2;}
+#modal-container:has(#transaction-form) .transaction-cancel {min-width:116px;margin-left:auto;background:linear-gradient(110deg,#424e5c,#34414d);border:1px solid #6d7a8a;color:var(--text-primary);}
+#modal-container:has(#transaction-form) #save-transaction-btn {min-width:220px;background:linear-gradient(110deg,#f6ac9b,#f18e80);color:#34231f;font-weight:700;}
+#modal-container:has(#transaction-form[data-type="income"]) #save-transaction-btn {background:linear-gradient(110deg,#80d3a5,#96dfba);color:#173329;}
+@media(max-width:767px) {
+    #modal-overlay:has(#transaction-form) {padding:0;align-items:stretch;}
+    #modal-container:has(#transaction-form) {width:100%;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;background:linear-gradient(115deg,#232e38,#18222b);box-shadow:none;}
+    .transaction-mobile-brand {display:flex;align-items:center;gap:8px;flex-shrink:0;height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;border-bottom:1px solid #43515e;background:linear-gradient(110deg,#26313b,#1d2730);color:#f3f4f7;font-size:25px;font-weight:700;}
+    .transaction-mobile-brand .brand-mark {width:28px;height:28px;}
+    #modal-container:has(#transaction-form) .modal-header {justify-content:flex-start;gap:10px;padding:12px 16px 10px;}
+    #modal-container:has(#transaction-form) .modal-title {font-size:24px;}
+    #modal-container:has(#transaction-form) .modal-close {order:-1;width:28px;height:34px;font-size:26px;}
+    .transaction-close-desktop {display:none;}
+    .transaction-close-mobile {display:inline;}
+    .transaction-modal-scroll {flex:1;}
+    #modal-container:has(#transaction-form) .modal-body {padding:10px 16px 22px;}
+    #transaction-form .form-group {display:block;margin-bottom:16px;}
+    #transaction-form .transaction-type-group {margin-bottom:17px;}
+    #transaction-form .transaction-type-toggle {width:100%;}
+    #transaction-form .type-toggle-btn {min-height:40px;font-size:17px;}
+    #transaction-form .form-label {font-size:14px;line-height:1.3;margin-bottom:6px;}
+    #transaction-form .form-input,#transaction-form .form-select,#transaction-form .form-textarea {font-size:16px;}
+    #transaction-form #transaction-amount {height:54px;font-size:30px;}
+    #transaction-form .transaction-comment-group {margin-bottom:0;}
+    #transaction-form .transaction-comment-group>.form-label {padding-top:0;}
+    #transaction-form .form-textarea {resize:none;}
+    #transaction-form #inline-category-panel {display:grid;gap:8px;}
+    #modal-container:has(#transaction-form) .modal-footer {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 16px calc(28px + env(safe-area-inset-bottom));}
+    #modal-container:has(#transaction-form) .modal-footer .btn {flex:none;width:100%;min-width:0;min-height:48px;margin:0;font-size:18px;}
+    #modal-container:has(#transaction-form) .transaction-cancel {display:none;}
+    #modal-container:has(#transaction-form) #delete-transaction-btn {grid-row:2;min-height:42px;font-size:15px;}
+}
+@media(max-width:359px) {
+    #modal-container:has(#transaction-form) .modal-title {font-size:22px;}
+    #modal-container:has(#transaction-form) .modal-header {padding-inline:12px;}
+    #modal-container:has(#transaction-form) .modal-body {padding-inline:12px;}
+    #modal-container:has(#transaction-form) .modal-footer {padding-inline:12px;}
+}
