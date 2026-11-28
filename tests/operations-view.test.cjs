@@ -27,6 +27,17 @@ async function main(){
  assert.doesNotMatch(html,/<img/);assert.match(html,/&lt;img/);
  vm.runInContext('currentFilters.page=1',context);context.updatePagination(41);assert.equal(nodes.get('prev-page-btn').disabled,true);assert.equal(nodes.get('next-page-btn').disabled,false);
  vm.runInContext('currentFilters.page=3',context);context.updatePagination(41);assert.equal(nodes.get('next-page-btn').disabled,true);assert.equal(nodes.get('pagination-info').textContent,'Страница 3 из 3');
+ const view={dataset:{}};
+ context.document.querySelector=selector=>selector==='.transactions-page'?view:null;
+ context.document.querySelectorAll=()=>[];
+ for(const id of ['apply-filters-btn','reset-filters-btn','prev-page-btn','next-page-btn','transactions-list']){
+  nodes.set(id,{listeners:[],addEventListener(type,handler){this.listeners.push({type,handler})}});
+ }
+ context.loads=0;
+ vm.runInContext('currentFilters.page=1;loadTransactions=async()=>{loads++}',context);
+ context.setupTransactionsHandlers('owner','RUB');context.setupTransactionsHandlers('owner','RUB');
+ for(const listener of nodes.get('next-page-btn').listeners)if(listener.type==='click')listener.handler();
+ assert.equal(vm.runInContext('currentFilters.page',context),2,'repeated view setup must advance exactly one page per click');assert.equal(context.loads,1,'one click must issue exactly one reload');
  console.log('Operations view tests passed: 20 per page, stable page boundaries, full filtered totals, cents, summary reuse and escaped date groups');
 }
 main().catch(error=>{console.error(error);process.exitCode=1});

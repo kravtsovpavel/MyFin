@@ -27,7 +27,7 @@ async function renderTransactions() {
     transactionsSummaryCache = null;
 
     mainContent.innerHTML = `
-        <div class="transactions-page">
+        <div id="transactions-page" class="transactions-page">
 ${UI.pageHeader('Операции', '', `<button id="add-transaction-btn" class="btn btn-income">${UI.icon('plus')}Операция</button><div class="operations-desktop-exports"><button id="copy-report-tx-btn" class="btn btn-secondary operations-report-btn">${UI.icon('list')}Отчёт</button><button id="export-filters-btn" class="btn btn-secondary operations-export-btn">${UI.icon('download')}Excel</button></div>`)}
             <div class="operations-filterbar"><div class="operations-toolbar"><label class="search-field">${UI.icon('search')}<input type="search" id="transaction-search" class="form-input" placeholder="Поиск по комментарию" aria-label="Поиск по комментарию" maxlength="100"></label></div>
             <details class="card filters-disclosure" ${Utils.isMobile()?'':'open'}><summary>Фильтры</summary><div class="transactions-filters">
@@ -84,6 +84,7 @@ ${UI.pageHeader('Операции', '', `<button id="add-transaction-btn" class=
             </nav></section>
         </div>
     `;
+    const root=document.getElementById('transactions-page');
 
     if(!transactionsDesktopMedia){
         transactionsDesktopMedia=window.matchMedia('(min-width:768px)');
@@ -95,14 +96,14 @@ ${UI.pageHeader('Операции', '', `<button id="add-transaction-btn" class=
     document.getElementById('add-transaction-btn').onclick=()=>showTransactionModal();
     document.getElementById('transaction-search').value=currentFilters.search||'';
     document.getElementById('transaction-search').oninput=Utils.debounce(e=>{
-        if(!document.getElementById('transactions-list'))return;
+        if(document.getElementById('transactions-page')!==root)return;
         currentFilters.search=e.target.value.trim();currentFilters.page=1;
         loadTransactions(userId,currency);
     },300);
     // Загружаем категории для фильтра
     document.getElementById('filter-type').value=currentFilters.type||'';
     await loadCategoriesForFilter(userId,currentFilters.type);
-    if(!document.getElementById('transactions-list'))return;
+    if(document.getElementById('transactions-page')!==root)return;
     document.getElementById('filter-category').value=currentFilters.categoryId||'';
     for(const [key,field] of [['dateFrom','from'],['dateTo','to']]){
         const value=currentFilters[key];
@@ -138,6 +139,7 @@ ${UI.pageHeader('Операции', '', `<button id="add-transaction-btn" class=
     await loadTransactions(userId, currency);
 
     // Обработчики
+    if(document.getElementById('transactions-page')!==root)return;
     setupTransactionsHandlers(userId, currency);
 }
 
@@ -147,11 +149,11 @@ ${UI.pageHeader('Операции', '', `<button id="add-transaction-btn" class=
  * @param {string} typeFilter - фильтр по типу ('income', 'expense', или null)
  */
 async function loadCategoriesForFilter(userId, typeFilter = null) {
+    const select = document.getElementById('filter-category');
     try {
         let categories = await API.getCategories(userId);
-        const select = document.getElementById('filter-category');
 
-        if (select && categories) {
+        if (select?.isConnected && categories) {
             // Фильтруем категории по типу
             if (typeFilter) {
                 categories = categories.filter(c => c.type === typeFilter);
@@ -322,6 +324,9 @@ function updatePagination(total) {
  * @param {string} currency - валюта
  */
 function setupTransactionsHandlers(userId, currency) {
+    const root=document.querySelector('.transactions-page');
+    if(!root||root.dataset.handlersBound==='true')return;
+    root.dataset.handlersBound='true';
     // Применение фильтров
     document.getElementById('apply-filters-btn')?.addEventListener('click', () => {
         const typeSelect = document.getElementById('filter-type');
