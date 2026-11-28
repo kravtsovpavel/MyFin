@@ -27,6 +27,7 @@ jobs:
       - run: node tests/regression.test.js
       - run: node tests/graphite.test.cjs
       - run: node tests/analytics-view.test.cjs
+      - run: node tests/operations-view.test.cjs
       - run: node tools/build.cjs
       - run: node tools/check.cjs
       - name: Scan complete Git history for secrets

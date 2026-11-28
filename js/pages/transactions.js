@@ -11,6 +11,8 @@ let currentFilters = {
     dateTo: null
 };
 let currentPageTransactions = [];
+let transactionsSummaryCache = null;
+let transactionsDesktopMedia = null;
 
 /**
  * Рендер страницы всех операций
@@ -22,26 +24,26 @@ async function renderTransactions() {
     const currency = profile?.currency || 'RUB';
 
     currentFilters.page = 1;
+    transactionsSummaryCache = null;
 
     mainContent.innerHTML = `
-${UI.pageHeader("Операции", "", '<button id="add-transaction-btn" class="btn btn-primary">+ Операция</button>')}
-        
         <div class="transactions-page">
-            <div class="operations-toolbar"><label class="search-field">${UI.icon('search')}<input type="search" id="transaction-search" class="form-input" placeholder="Поиск по комментарию" aria-label="Поиск по комментарию" maxlength="100"></label></div>
+${UI.pageHeader('Операции', '', `<button id="add-transaction-btn" class="btn btn-income">${UI.icon('plus')}Операция</button><div class="operations-desktop-exports"><button id="copy-report-tx-btn" class="btn btn-secondary operations-report-btn">${UI.icon('list')}Отчёт</button><button id="export-filters-btn" class="btn btn-secondary operations-export-btn">${UI.icon('download')}Excel</button></div>`)}
+            <div class="operations-filterbar"><div class="operations-toolbar"><label class="search-field">${UI.icon('search')}<input type="search" id="transaction-search" class="form-input" placeholder="Поиск по комментарию" aria-label="Поиск по комментарию" maxlength="100"></label></div>
             <details class="card filters-disclosure" ${Utils.isMobile()?'':'open'}><summary>Фильтры</summary><div class="transactions-filters">
                 <div class="filter-row">
-                    <select id="filter-type" class="form-select">
+                    <select id="filter-type" class="form-select" aria-label="Тип операции">
                         <option value="">Все типы</option>
                         <option value="income">Доходы</option>
                         <option value="expense">Расходы</option>
                     </select>
-                    <select id="filter-category" class="form-select">
+                    <select id="filter-category" class="form-select" aria-label="Категория">
                         <option value="">Все категории</option>
                     </select>
                 </div>
                 <div class="filter-row">
                     <div class="date-picker-wrapper">
-                        <div class="date-input-display" id="filter-date-from-display">
+                        <div class="date-input-display" id="filter-date-from-display" role="button" tabindex="0" aria-label="С даты">
                             <svg class="date-icon" viewBox="0 0 24 24" width="18" height="18">
                                 <path fill="currentColor" d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
                             </svg>
@@ -51,7 +53,7 @@ ${UI.pageHeader("Операции", "", '<button id="add-transaction-btn" class=
                         <div class="date-picker-dropdown" id="filter-date-from-picker"></div>
                     </div>
                     <div class="date-picker-wrapper">
-                        <div class="date-input-display" id="filter-date-to-display">
+                        <div class="date-input-display" id="filter-date-to-display" role="button" tabindex="0" aria-label="По дату">
                             <svg class="date-icon" viewBox="0 0 24 24" width="18" height="18">
                                 <path fill="currentColor" d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
                             </svg>
@@ -61,28 +63,34 @@ ${UI.pageHeader("Операции", "", '<button id="add-transaction-btn" class=
                         <div class="date-picker-dropdown" id="filter-date-to-picker"></div>
                     </div>
                 </div>
-                <div class="flex gap-md">
+                <div class="filter-actions flex gap-md">
                     <button id="apply-filters-btn" class="btn btn-primary flex-1">Применить</button>
                     <button id="reset-filters-btn" class="btn btn-secondary flex-1">Сбросить</button>
-                    <button id="copy-report-tx-btn" class="btn btn-secondary">Отчёт</button>
-                    <button id="export-filters-btn" class="btn btn-secondary">Excel</button>
                 </div>
+                <div class="operations-mobile-exports"><button class="btn btn-secondary operations-report-btn">${UI.icon('list')}Отчёт</button><button class="btn btn-secondary operations-export-btn">${UI.icon('download')}Excel</button></div>
             </div>
             
-            </details><p id="operations-count" class="operations-count" aria-live="polite"></p>
+            </details></div><section class="operations-summary card" aria-label="Итоги выбранных операций"><div class="operations-summary-context"><span id="operations-period" class="operations-period">Все даты</span><span id="operations-count" class="operations-count" aria-live="polite">Загрузка…</span></div><div><span class="label">Доходы</span><strong id="operations-income" class="value income">…</strong></div><div><span class="label">Расходы</span><strong id="operations-expense" class="value expense">…</strong></div></section>
             <!-- Список транзакций -->
-            <div id="transactions-list" class="transaction-list">
+            <section class="operations-results card"><div id="transactions-list" class="transaction-list">
                 <div class="text-center text-secondary py-lg">Загрузка...</div>
             </div>
             
             <!-- Пагинация -->
-            <div id="pagination" class="pagination">
+            <nav id="pagination" class="pagination" aria-label="Страницы операций">
                 <button id="prev-page-btn" class="pagination-btn" disabled>← Более новые</button>
                 <span id="pagination-info" class="pagination-info">Стр. 1</span>
                 <button id="next-page-btn" class="pagination-btn">Более старые →</button>
-            </div>
+            </nav></section>
         </div>
     `;
+
+    if(!transactionsDesktopMedia){
+        transactionsDesktopMedia=window.matchMedia('(min-width:768px)');
+        transactionsDesktopMedia.addEventListener('change',event=>{
+            if(event.matches)document.querySelector('.transactions-page .filters-disclosure')?.setAttribute('open','');
+        });
+    }
 
     document.getElementById('add-transaction-btn').onclick=()=>showTransactionModal();
     document.getElementById('transaction-search').value=currentFilters.search||'';
@@ -124,6 +132,7 @@ ${UI.pageHeader("Операции", "", '<button id="add-transaction-btn" class=
 
     // Единый делегированный обработчик для всех календарей
     setupDatePickerHandlers();
+    for(const id of ['filter-date-from-display','filter-date-to-display'])document.getElementById(id).onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.currentTarget.click();}};
 
     // Загружаем транзакции
     await loadTransactions(userId, currency);
@@ -211,12 +220,23 @@ async function loadTransactions(userId, currency) {
     if (!list) return;
     
     const request=++transactionsRequest;
+    const filters={...currentFilters};
     list.innerHTML = '<div class="text-center text-secondary py-lg">Загрузка...</div>';
+    document.getElementById('operations-count').textContent='Загрузка…';
+    document.getElementById('operations-income').textContent='…';
+    document.getElementById('operations-expense').textContent='…';
+    document.getElementById('prev-page-btn').disabled=true;
+    document.getElementById('next-page-btn').disabled=true;
     
     try {
-        const result = await API.getTransactionsPaginated(userId, currentFilters);
+        const [result,summary] = await Promise.all([API.getTransactionsPaginated(userId,filters),getTransactionsSummary(userId,filters).catch(error=>{console.error('Operations summary failed',error);return null;})]);
         if(request!==transactionsRequest||!list.isConnected)return;
-        document.getElementById('operations-count').textContent=`${result.total} операций · ${currentFilters.dateFrom||currentFilters.dateTo?'Выбранные даты':'Все даты'}`;
+        const last=result.total%10,ending=result.total%100;
+        const noun=ending>=11&&ending<=14?'операций':last===1?'операция':last>=2&&last<=4?'операции':'операций';
+        document.getElementById('operations-count').textContent=`${result.total} ${noun}${summary?'':' · Итоги недоступны'}`;
+        document.getElementById('operations-period').textContent=operationsPeriodLabel(filters);
+        document.getElementById('operations-income').textContent=summary?Utils.formatAmount(summary.income,currency):'—';
+        document.getElementById('operations-expense').textContent=summary?Utils.formatAmount(summary.expense,currency):'—';
         const transactions = result.data || [];
         currentPageTransactions = transactions;
         
@@ -233,7 +253,11 @@ async function loadTransactions(userId, currency) {
         updatePagination(result.total, currency);
     } catch (error) {
         console.error('Error loading transactions:', error);
+        if(request!==transactionsRequest||!list.isConnected)return;
         list.innerHTML = '<div class="text-center text-secondary py-lg">Ошибка загрузки</div>';
+        document.getElementById('operations-count').textContent='Не удалось загрузить операции';
+        document.getElementById('operations-income').textContent='—';
+        document.getElementById('operations-expense').textContent='—';
     }
 }
 
@@ -244,7 +268,30 @@ async function loadTransactions(userId, currency) {
  * @returns {string}
  */
 function renderTransactionsList(transactions, currency) {
-    return transactions.map(t=>UI.transactionRow(t,currency)).join('');
+    let previousDate=null;
+    return `<table class="operations-table"><thead><tr><th>Категория</th><th>Комментарий</th><th>Дата <span aria-hidden="true">▾</span></th><th>Сумма</th><th><span class="operations-visually-hidden">Действия</span></th></tr></thead><tbody>${transactions.map(t=>{
+        const date=Utils.parseDate(t.transaction_date),name=t.category?.name||'Без категории',signed=(t.type==='income'?'+':'−')+Utils.formatAmount(t.amount,currency);
+        const heading=previousDate!==t.transaction_date?`<tr class="transaction-day-heading"><th colspan="5">${date.toLocaleDateString('ru-RU',{day:'numeric',month:'long',...(date.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})}</th></tr>`:'';
+        previousDate=t.transaction_date;
+        return `${heading}<tr class="transaction-item${t.comment?' has-comment':''}" data-id="${Utils.escapeHtml(t.id)}"><td class="operation-category">${UI.categoryIcon(t.category||{},t.type)}<button type="button" class="operation-open" aria-label="${Utils.escapeHtml(name+', '+signed+', '+Utils.formatDate(t.transaction_date))}">${Utils.escapeHtml(name)}</button></td><td class="operation-comment">${t.comment?Utils.escapeHtml(t.comment):'<span class="operation-no-comment">—</span>'}</td><td class="operation-date">${Utils.formatDate(t.transaction_date)}</td><td class="operation-amount ${t.type==='income'?'income':'expense'}">${signed}</td><td class="operation-actions"><button type="button" class="operation-menu" aria-label="Редактировать: ${Utils.escapeHtml(name+', '+signed)}">···</button></td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function operationsPeriodLabel(filters) {
+    if(filters.dateFrom&&filters.dateTo)return `${Utils.formatDate(filters.dateFrom)} — ${Utils.formatDate(filters.dateTo)}`;
+    if(filters.dateFrom)return `С ${Utils.formatDate(filters.dateFrom)}`;
+    if(filters.dateTo)return `По ${Utils.formatDate(filters.dateTo)}`;
+    return 'Все даты';
+}
+function getTransactionsSummary(userId,filters) {
+    const {page,perPage,...selection}=filters,key=JSON.stringify([userId,selection]);
+    if(transactionsSummaryCache?.key===key)return transactionsSummaryCache.promise;
+    const promise=API.exportFilteredTransactions(userId,selection).then(rows=>{
+        const totals={income:0,expense:0};
+        for(const row of rows)totals[row.type]+=Math.round(Number(row.amount)*100);
+        return {income:totals.income/100,expense:totals.expense/100};
+    }).catch(error=>{if(transactionsSummaryCache?.promise===promise)transactionsSummaryCache=null;throw error;});
+    transactionsSummaryCache={key,promise};return promise;
 }
 
 
@@ -265,7 +312,7 @@ function updatePagination(total) {
     }
     
     if (info) {
-        info.textContent = `Стр. ${currentFilters.page} из ${totalPages || 1}`;
+        info.textContent = `Страница ${currentFilters.page} из ${totalPages || 1}`;
     }
 }
 
@@ -338,11 +385,10 @@ function setupTransactionsHandlers(userId, currency) {
     });
     
     // Экспорт
-    document.getElementById('export-filters-btn')?.addEventListener('click', async () => {
+    document.querySelectorAll('.operations-export-btn').forEach(button=>button.addEventListener('click', async () => {
+        const buttons=[...document.querySelectorAll('.operations-export-btn')],labels=buttons.map(btn=>btn.innerHTML);
         try {
-            const btn = document.getElementById('export-filters-btn');
-            btn.disabled = true;
-            btn.textContent = 'Экспорт...';
+            buttons.forEach(btn=>{btn.disabled=true;btn.textContent='Экспорт…';});
             
             const transactions = await API.exportFilteredTransactions(userId, currentFilters);
             exportToExcel(transactions, 'myfin-transactions');
@@ -352,16 +398,14 @@ function setupTransactionsHandlers(userId, currency) {
             console.error('Export error:', error);
             App.showToast('Ошибка экспорта', 'error');
         } finally {
-            const btn = document.getElementById('export-filters-btn');
-            btn.disabled = false;
-            btn.textContent = 'Excel';
+            buttons.forEach((btn,index)=>{btn.disabled=false;btn.innerHTML=labels[index];});
         }
-    });
+    }));
 
     // Копирование отчёта
-    document.getElementById('copy-report-tx-btn').onclick = async () => {
+    document.querySelectorAll('.operations-report-btn').forEach(button=>button.onclick = async () => {
         await copyTransactionsReport(userId, currency);
-    };
+    });
     
     // Пагинация
     document.getElementById('prev-page-btn')?.addEventListener('click', () => {

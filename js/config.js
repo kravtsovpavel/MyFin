@@ -21,7 +21,7 @@ const APP_CONFIG = {
     MAX_INCOME_CATEGORIES: 30,
     
     // Пагинация транзакций
-    TRANSACTIONS_PER_PAGE: 25,
+    TRANSACTIONS_PER_PAGE: 20,
     
     // Сессия (30 дней)
     SESSION_EXPIRY_DAYS: 30,
