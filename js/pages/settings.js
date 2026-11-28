@@ -27,25 +27,11 @@ async function renderSettings() {
     const monthlyBudget = userProfile?.monthly_budget;
 
     mainContent.innerHTML = `
-        <!-- Мобильный хедер -->
-        <div class="mobile-header">
-            <svg class="mobile-header-logo" viewBox="0 0 100 100">
-                <defs>
-                    <linearGradient id="mobHeaderGradSettings" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" style="stop-color:#1E88E5"/>
-                        <stop offset="100%" style="stop-color:#0D47A1"/>
-                    </linearGradient>
-                </defs>
-                <rect width="100" height="100" rx="22" fill="url(#mobHeaderGradSettings)"/>
-                <text x="50" y="44" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#FFC107" text-anchor="middle">My</text>
-                <text x="50" y="74" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">Fin</text>
-            </svg>
-            <span class="mobile-header-title">Настройки</span>
-        </div>
+${UI.pageHeader("Настройки")}
         
         <div class="settings-page">
             <!-- Профиль -->
-            <div class="card settings-section">
+            <div class="card settings-section profile-section">
                 <h2 class="card-title">Профиль</h2>
                 <div class="form-group">
                     <label class="form-label">Имя</label>
@@ -56,13 +42,13 @@ async function renderSettings() {
                 </div>
                 <div class="settings-item" style="border-top: 1px solid var(--border); padding-top: var(--spacing-md);">
                     <span class="settings-label">Email</span>
-                    <span class="settings-value">${email || ''}</span>
+                    <span class="settings-value">${Utils.escapeHtml(email || '')}</span>
                 </div>
                 <div style="margin-top: var(--spacing-md);">
                     <button id="save-name-btn" class="btn btn-primary">Сохранить имя</button>
                 </div>
                 <div style="margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--border);">
-                    <button id="logout-btn-settings" class="btn btn-danger">Выйти</button>
+                    <button id="logout-btn-settings" class="btn btn-secondary">Выйти</button>
                 </div>
             </div>
             
@@ -105,14 +91,14 @@ async function renderSettings() {
                         step="0.01"
                     >
                     <p class="text-secondary text-sm mt-sm">
-                        Общий лимит расходов на месяц. При достижении 90% и 100% вы получите уведомление.
+                        Общий лимит расходов на месяц. Остаток и индикатор расходов отображаются на главной странице.
                     </p>
                 </div>
                 <button id="save-budget-btn" class="btn btn-primary">Сохранить бюджет</button>
             </div>
 
             <!-- Категории -->
-            <div class="card settings-section" style="cursor: pointer;" onclick="Router.navigate('categories')">
+            <div class="card settings-section" style="cursor: pointer;" data-action="categories" tabindex="0" role="link">
                 <div class="flex justify-between items-center">
                     <h2 class="card-title" style="margin-bottom: 0;">Категории</h2>
                     <span style="color: var(--text-secondary); font-size: var(--font-size-sm);">→</span>
@@ -131,7 +117,7 @@ async function renderSettings() {
             
             <!-- Опасная зона -->
             <div class="danger-zone">
-                <h3 class="danger-zone-title">⚠️ Опасная зона</h3>
+                <h3 class="danger-zone-title">Удаление данных</h3>
                 <p class="text-secondary mb-md">
                     Это действие необратимо удалит все ваши транзакции и категории.
                 </p>
@@ -197,7 +183,8 @@ function setupSettingsHandlers(userId) {
         const budgetValue = budgetInput?.value;
         
         try {
-            const budget = budgetValue ? parseFloat(budgetValue) : null;
+            const budget = budgetValue ? Number(budgetValue) : null;
+            if (budget !== null && (!Number.isFinite(budget) || budget < 0 || budget > 9999999999.99)) throw new Error('Некорректный бюджет');
             await Auth.updateProfile({ monthly_budget: budget });
             App.showToast('Бюджет сохранён', 'success');
         } catch (error) {
@@ -241,7 +228,7 @@ async function showDeleteAllDataConfirm(userId) {
     const html = `
         <div class="modal-header">
             <h2 class="modal-title">Удалить все данные</h2>
-            <button class="modal-close" onclick="App.closeModal()">×</button>
+            <button class="modal-close" data-action="close-modal">×</button>
         </div>
         <div class="modal-body">
             <div class="delete-warning-box">
@@ -252,7 +239,7 @@ async function showDeleteAllDataConfirm(userId) {
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="App.closeModal()">Отмена</button>
+            <button class="btn btn-secondary" data-action="close-modal">Отмена</button>
             <button id="confirm-delete-all-btn" class="btn btn-danger">Удалить всё</button>
         </div>
     `;

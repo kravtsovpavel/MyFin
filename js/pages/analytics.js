@@ -1,3 +1,4 @@
+let analyticsLoadVersion=0;let analyticsYearRows=[];
 // ========================================
 // MyFin - Страница аналитики
 // ========================================
@@ -14,97 +15,19 @@ let currentDate = new Date();
  * Рендер страницы аналитики
  */
 async function renderAnalytics() {
-    const mainContent = document.getElementById('main-content');
-
-    mainContent.innerHTML = `
-        <!-- Мобильный хедер -->
-        <div class="mobile-header">
-            <svg class="mobile-header-logo" viewBox="0 0 100 100">
-                <defs>
-                    <linearGradient id="mobHeaderGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" style="stop-color:#1E88E5"/>
-                        <stop offset="100%" style="stop-color:#0D47A1"/>
-                    </linearGradient>
-                </defs>
-                <rect width="100" height="100" rx="22" fill="url(#mobHeaderGrad2)"/>
-                <text x="50" y="44" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#FFC107" text-anchor="middle">My</text>
-                <text x="50" y="74" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">Fin</text>
-            </svg>
-            <span class="mobile-header-title">Аналитика</span>
-        </div>
-        
-        <div class="analytics-page">
-            <!-- Выбор периода -->
-            <div class="analytics-period-selector">
-                <div class="period-buttons">
-                    <button class="period-btn" data-period="week" onclick="switchPeriod('week')">Неделя</button>
-                    <button class="period-btn active" data-period="month" onclick="switchPeriod('month')">Месяц</button>
-                    <button class="period-btn" data-period="year" onclick="switchPeriod('year')">Год</button>
-                </div>
-            </div>
-
-            <!-- Навигация по периодам -->
-            <div class="period-navigation">
-                <button id="prev-period-btn" class="period-nav-btn" onclick="navigatePeriodAndLoad(-1)">←</button>
-                <div id="period-title" class="period-title"></div>
-                <button id="next-period-btn" class="period-nav-btn" onclick="navigatePeriodAndLoad(1)">→</button>
-            </div>
-
-            <!-- Линейный график -->
-            <div class="chart-wrapper mb-lg">
-                <h2 class="chart-title">Динамика доходов и расходов</h2>
-                <canvas id="analytics-line-chart"></canvas>
-            </div>
-
-            <!-- Круговые диаграммы -->
-            <div class="analytics-charts">
-                <!-- Доходы -->
-                <div class="chart-wrapper pie-chart-wrapper">
-                    <h2 class="chart-title">Доходы</h2>
-                    <div class="chart-canvas-container">
-                        <canvas id="analytics-income-pie-chart"></canvas>
-                    </div>
-                    <div id="income-legend" class="chart-legend"></div>
-                </div>
-
-                <!-- Расходы -->
-                <div class="chart-wrapper pie-chart-wrapper">
-                    <h2 class="chart-title">Расходы</h2>
-                    <div class="chart-canvas-container">
-                        <canvas id="analytics-expense-pie-chart"></canvas>
-                    </div>
-                    <div id="expense-legend" class="chart-legend"></div>
-                </div>
-            </div>
-
-            <!-- Сравнение с прошлым периодом -->
-            <div class="card analytics-comparison mt-lg">
-                <h2 class="card-title" id="comparison-title">Сравнение</h2>
-                <div id="comparison-table-container"></div>
-            </div>
-
-            <!-- Копирование отчёта -->
-            <div class="card analytics-report mt-lg">
-                <div class="flex justify-between items-center">
-                    <h2 class="card-title" style="margin-bottom: 0;">Отчёт</h2>
-                    <button id="copy-report-btn" class="btn btn-secondary" style="min-height: 36px; padding: 6px 16px; font-size: var(--font-size-sm);">Копировать</button>
-                </div>
-                <div id="report-preview" style="margin-top: var(--spacing-md); padding: var(--spacing-md); background: var(--bg-primary); border-radius: var(--border-radius-sm); font-size: var(--font-size-xs); color: var(--text-primary); line-height: 1.6; white-space: pre-line; max-height: 300px; overflow-y: auto;"></div>
-            </div>
-        </div>
-    `;
-
-    // Загружаем данные
-    const userId = Auth.getUserId();
-    const profile = Auth.getProfile();
-    const currency = profile?.currency || 'RUB';
-    
-    await loadAnalyticsData(userId, currency);
+    for (const id of ['analytics-line-chart','analytics-income-pie-chart','analytics-expense-pie-chart']) Chart.getChart(id)?.destroy();
+    document.getElementById('main-content').innerHTML = `${UI.pageHeader('Аналитика')}<div class="analytics-page">
+      <div class="analytics-toolbar"><div class="period-buttons">${['week','month','year'].map((p,i)=>`<button class="period-btn ${p===currentPeriod?'active':''}" data-period="${p}" data-action="switch-period">${['Неделя','Месяц','Год'][i]}</button>`).join('')}</div>
+      <div class="period-navigation"><button id="prev-period-btn" class="period-nav-btn" data-action="previous-period" aria-label="Предыдущий период">←</button><div id="period-title" class="period-title"></div><button id="next-period-btn" class="period-nav-btn" data-action="next-period" aria-label="Следующий период">→</button></div></div>
+      <p id="analytics-period-note" class="period-note"></p><section id="analytics-totals" class="summary-card summary-metrics mb-lg" aria-label="Итоги периода"></section>
+      <section class="chart-wrapper mb-lg"><h2 class="chart-title" id="trend-title">Динамика доходов и расходов</h2><div class="trend-canvas"><canvas id="analytics-line-chart" role="img" aria-label="Динамика доходов и расходов"></canvas></div><div id="year-details" class="year-details" hidden></div><div id="year-table-container"></div></section>
+      <div class="analytics-charts"><section class="chart-wrapper pie-chart-wrapper"><h2 class="chart-title">Доходы</h2><div class="chart-canvas-container"><canvas id="analytics-income-pie-chart" role="img" aria-label="Доходы по категориям"></canvas></div><div id="income-legend" class="chart-legend"></div></section>
+      <section class="chart-wrapper pie-chart-wrapper"><h2 class="chart-title">Расходы</h2><div class="chart-canvas-container"><canvas id="analytics-expense-pie-chart" role="img" aria-label="Расходы по категориям"></canvas></div><div id="expense-legend" class="chart-legend"></div></section></div>
+      <div class="analytics-lower"><section class="card analytics-comparison"><h2 class="card-title" id="comparison-title">Сравнение</h2><p id="comparison-note" class="period-note"></p><div id="comparison-table-container"></div></section>
+      <section class="card analytics-report"><div class="flex justify-between items-center"><h2 class="card-title" style="margin-bottom:0">Отчёт</h2><button id="copy-report-btn" class="btn btn-secondary">Копировать</button></div><div id="report-preview" style="margin-top:16px;white-space:pre-line;max-height:340px;overflow-y:auto;font-size:13px"></div></section></div></div>`;
+    await loadAnalyticsData(Auth.getUserId(), Auth.getProfile()?.currency || 'RUB');
 }
 
-/**
- * Получить даты начала и конца периода
- */
 function getPeriodDates(period, date) {
     const d = new Date(date);
     let startDate, endDate, prevStartDate, prevEndDate;
@@ -193,50 +116,44 @@ function getComparisonTitle(period) {
 /**
  * Загрузка данных аналитики
  */
-async function loadAnalyticsData(userId, currency) {
+async function loadAnalyticsData(userId,currency) {
+    const version = ++analyticsLoadVersion;
+    const period = currentPeriod;
+    const dates = getPeriodDates(period,currentDate);
     try {
-        const { startDate, endDate, prevStartDate, prevEndDate } = getPeriodDates(currentPeriod, currentDate);
-
-        // Получаем транзакции за период
-        const transactions = await API.getTransactionsByPeriod(userId, startDate, endDate);
-        const stats = calculateStats(transactions);
-
-        // Получаем транзакции за предыдущий период
-        const prevTransactions = await API.getTransactionsByPeriod(userId, prevStartDate, prevEndDate);
-        const prevStats = calculateStats(prevTransactions);
-
-        // Обновляем заголовки
-        const titleEl = document.getElementById('period-title');
-        if (titleEl) titleEl.textContent = getPeriodTitle(currentPeriod, currentDate);
-
-        const compTitleEl = document.getElementById('comparison-title');
-        if (compTitleEl) compTitleEl.textContent = getComparisonTitle(currentPeriod);
-
-        // Обновляем активную кнопку периода
-        document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
-        const activeBtn = document.querySelector(`.period-btn[data-period="${currentPeriod}"]`);
-        if (activeBtn) activeBtn.classList.add('active');
-
-        // Рендерим графики
-        await renderLineChart(userId);
-        renderPieCharts(stats, currency);
-        renderComparisonTable(stats, prevStats, currency);
-        renderReportPreview(stats, currency);
-        setupReportCopyHandler(stats, currency);
-    } catch (error) {
-        console.error('Error loading analytics data:', error);
-        App.showToast('Ошибка загрузки данных', 'error');
+        const [transactions,previous] = await Promise.all([API.getTransactionsByPeriod(userId,dates.startDate,dates.endDate),API.getTransactionsByPeriod(userId,dates.prevStartDate,dates.prevEndDate)]);
+        if(version!==analyticsLoadVersion || !document.getElementById('analytics-line-chart')) return;
+        const stats=calculateStats(transactions), prevStats=calculateStats(previous);
+        document.getElementById('period-title').textContent=getPeriodTitle(period,currentDate);
+        document.getElementById('comparison-title').textContent=getComparisonTitle(period);
+        document.querySelectorAll('.period-btn').forEach(b=>b.classList.toggle('active',b.dataset.period===period));
+        const unfinished=dates.endDate>Utils.getTodayDateString();
+        document.getElementById('analytics-period-note').textContent=unfinished ? `По ${Utils.formatDate(new Date())} · Период не завершён` : 'Завершённый период';
+        document.getElementById('comparison-note').textContent=unfinished?'Предыдущий период показан целиком; текущий ещё не завершён.':'Сравнение полных периодов.';
+        document.getElementById('analytics-totals').innerHTML=['income','expense','balance'].map((key,i)=>`<div><div class="label">${['Доходы','Расходы','Баланс'][i]}</div><div class="value ${key==='balance'?(stats.balance<0?'expense':'income'):key}">${Utils.formatAmount(stats[key],currency)}</div></div>`).join('');
+        const next=document.getElementById('next-period-btn');
+        const shifted=new Date(currentDate);
+        shifted.setDate(1);
+        if(period==='year') shifted.setFullYear(shifted.getFullYear()+1);
+        else if(period==='month') shifted.setMonth(shifted.getMonth()+1);
+        else shifted.setTime(currentDate.getTime()+7*86400000);
+        next.disabled=getPeriodDates(period,shifted).startDate>Utils.getTodayDateString();
+        await renderLineChart(userId,transactions);
+        renderPieCharts(stats,currency);
+        renderComparisonTable(stats,prevStats,currency);
+        renderReportPreview(stats,currency);
+        setupReportCopyHandler(stats,currency);
+    } catch(error) {
+        console.error('Analytics load failed',error);
+        if(version===analyticsLoadVersion) App.showToast('Не удалось загрузить аналитику','error');
     }
 }
 
-/**
- * Подсчитать статистику из транзакций
- */
 function calculateStats(transactions) {
     const stats = { income: 0, expense: 0, balance: 0, byCategory: {} };
 
     transactions.forEach(t => {
-        const amount = parseFloat(t.amount);
+        const amount = Math.round(Number(t.amount)*100);
         if (t.type === 'income') {
             stats.income += amount;
         } else {
@@ -257,172 +174,61 @@ function calculateStats(transactions) {
         stats.byCategory[categoryId].amount += amount;
     });
 
-    stats.balance = stats.income - stats.expense;
+    stats.balance = (stats.income - stats.expense)/100;
+    stats.income/=100;stats.expense/=100;
+    Object.values(stats.byCategory).forEach(category=>category.amount/=100);
     return stats;
 }
 
 /**
  * Рендер линейного графика
  */
-async function renderLineChart(userId) {
-    const ctx = document.getElementById('analytics-line-chart');
-    if (!ctx) return;
-
-    const { startDate, endDate } = getPeriodDates(currentPeriod, currentDate);
-
-    // Определяем количество точек и настройки оси X в зависимости от периода
-    let labels, incomeData, expenseData;
-    let xTicksConfig = {};
-
-    // Для годового периода - данные по месяцам
-    if (currentPeriod === 'year') {
-        const year = Utils.parseDate(startDate).getFullYear();
-        labels = [];
-        incomeData = [];
-        expenseData = [];
-
-        for (let month = 1; month <= 12; month++) {
-            labels.push(Utils.getMonthName(month, false));
-
-            const monthStart = Utils.getFirstDayOfMonth(year, month);
-            const monthEnd = Utils.getLastDayOfMonth(year, month);
-
-            const monthTx = await API.getTransactionsByPeriod(userId, monthStart, monthEnd);
-            const monthStats = calculateStats(monthTx);
-
-            incomeData.push(monthStats.income);
-            expenseData.push(monthStats.expense);
-        }
-
-        xTicksConfig = {
-            maxRotation: 0,
-            autoSkip: false,
-            padding: 4,
-            font: { size: 10 }
-        };
-    } else {
-        // Для месяца и недели - данные по дням
-        const byDay = await API.getTransactionsByDay(userId, startDate, endDate);
-
-        const start = Utils.parseDate(startDate);
-        const end = Utils.parseDate(endDate);
-        labels = [];
-        incomeData = [];
-        expenseData = [];
-
-        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-            const dateStr = Utils.formatDateForInput(d);
-            labels.push(d.getDate().toString());
-            incomeData.push(byDay[dateStr]?.income || 0);
-            expenseData.push(byDay[dateStr]?.expense || 0);
-        }
-
-        // Для недели показываем все дни, для месяца - с ограничением
-        if (currentPeriod === 'week') {
-            xTicksConfig = {
-                maxRotation: 0,
-                autoSkip: false,
-                padding: 4,
-                font: { size: 11 }
-            };
-        } else {
-            xTicksConfig = {
-                maxRotation: 0,
-                autoSkip: true,
-                maxTicksLimit: 15,
-                padding: 4,
-                font: { size: 10 }
-            };
-        }
-    }
-
-    if (analyticsLineChart) analyticsLineChart.destroy();
-
-    analyticsLineChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: 'Доходы',
-                    data: incomeData,
-                    borderColor: '#4CAF50',
-                    backgroundColor: 'rgba(76, 175, 80, 0.1)',
-                    tension: 0.4,
-                    fill: true,
-                    pointRadius: currentPeriod === 'year' ? 3 : 2,
-                    pointHoverRadius: currentPeriod === 'year' ? 6 : 5
-                },
-                {
-                    label: 'Расходы',
-                    data: expenseData,
-                    borderColor: '#F44336',
-                    backgroundColor: 'rgba(244, 67, 54, 0.1)',
-                    tension: 0.4,
-                    fill: true,
-                    pointRadius: currentPeriod === 'year' ? 3 : 2,
-                    pointHoverRadius: currentPeriod === 'year' ? 6 : 5
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            layout: {
-                padding: {
-                    bottom: 32
-                }
-            },
-            plugins: {
-                legend: {
-                    display: true,
-                    position: 'top',
-                    labels: {
-                        color: '#5C6BC0',
-                        usePointStyle: true,
-                        padding: 15,
-                        font: { size: 12 }
-                    }
-                },
-                tooltip: {
-                    backgroundColor: '#FFFFFF',
-                    titleColor: '#1A237E',
-                    bodyColor: '#5C6BC0',
-                    borderColor: '#BBDEFB',
-                    borderWidth: 1,
-                    padding: 12,
-                    titleFont: { size: 13, weight: 'bold' },
-                    bodyFont: { size: 12 },
-                    displayColors: true,
-                    boxPadding: 4
-                }
-            },
-            scales: {
-                x: {
-                    grid: { color: '#E3F2FD', drawBorder: false },
-                    ticks: {
-                        color: '#5C6BC0',
-                        display: true,
-                        ...xTicksConfig
-                    }
-                },
-                y: {
-                    grid: { color: '#E3F2FD', drawBorder: false },
-                    ticks: {
-                        color: '#5C6BC0',
-                        display: true,
-                        font: { size: 10 }
-                    }
-                }
-            }
-        }
+async function renderLineChart(userId,transactions=null) {
+    const canvas=document.getElementById('analytics-line-chart');
+    if(!canvas) return;
+    const {startDate,endDate}=getPeriodDates(currentPeriod,currentDate);
+    transactions ||= await API.getTransactionsByPeriod(userId,startDate,endDate);
+    const annual=currentPeriod==='year';
+    const rows=annual?AnalyticsModel.months(transactions,Utils.parseDate(startDate).getFullYear()):AnalyticsModel.days(transactions,startDate,endDate);
+    analyticsYearRows=annual?rows:[];
+    const labels=rows.map(r=>annual?Utils.getMonthName(r.month,false):r.label);
+    const datasets=['income','expense'].map((key,i)=>({
+        type:annual?'bar':'line',label:i?'Расходы':'Доходы',data:rows.map(r=>r.future?null:r[key]),
+        borderColor:i?'#e99a8d':'#86c6aa',backgroundColor:annual?(i?'#e99a8d':'#86c6aa'):(i?'#e99a8d12':'#86c6aa12'),
+        borderWidth:annual?0:2,borderRadius:annual?3:0,tension:0,pointRadius:annual?0:2,fill:!annual,order:2
+    }));
+    if(annual) datasets.push({type:'line',label:'Баланс',data:rows.map(r=>r.future?null:r.balance),borderColor:'#8ea8e8',backgroundColor:'#8ea8e8',borderWidth:2,pointRadius:3,tension:0,order:1});
+    Chart.getChart(canvas)?.destroy();
+    analyticsLineChart=new Chart(canvas,{
+      type:annual?'bar':'line',data:{labels,datasets},options:{
+        responsive:true,maintainAspectRatio:false,animation:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        interaction:{mode:'index',intersect:false},
+        onClick:annual?(event)=>{const index=Math.round(analyticsLineChart.scales.x.getValueForPixel(event.x));if(index>=0&&index<12)selectYearMonth(index);}:undefined,
+        plugins:{legend:{labels:{color:'#a7b3c2',boxWidth:12,boxHeight:12,font:{family:'IBM Plex Sans',size:12}}},
+          tooltip:{backgroundColor:'#20252c',titleColor:'#f2f3f5',bodyColor:'#f2f3f5',borderColor:'#566273',borderWidth:1,callbacks:{
+            title:items=>annual?Utils.getMonthName(items[0]?.dataIndex+1):items[0]?.label,
+            label:item=>`${item.dataset.label}: ${Utils.formatAmount(item.parsed.y,Auth.getProfile()?.currency||'RUB')}`
+          }}},
+        scales:{x:{grid:{display:false},ticks:{color:'#a7b3c2',maxRotation:0,autoSkip:!annual,maxTicksLimit:currentPeriod==='week'?7:10,font:{size:10},callback:function(value){const label=this.getLabelForValue(value);return annual&&window.innerWidth<768?label.slice(0,1):label;}}},
+          y:{beginAtZero:true,grid:{color:'#414c5a80'},ticks:{color:'#a7b3c2',maxTicksLimit:5,font:{size:10},callback:value=>Math.abs(value)>=1000?`${Number((value/1000).toFixed(1)).toLocaleString('ru-RU')} тыс.`:value}}}
+      }
     });
+    document.getElementById('trend-title').textContent=annual?'Доходы, расходы и баланс':'Динамика доходов и расходов';
+    document.getElementById('year-details').hidden=!annual;
+    const table=document.getElementById('year-table-container');
+    table.innerHTML='';
+    if(annual) {
+        const symbol=APP_CONFIG.CURRENCIES.find(c=>c.code===(Auth.getProfile()?.currency||'RUB'))?.symbol||'₽';
+        table.innerHTML=`<h3 class="year-table-title">По месяцам <small class="text-secondary">· суммы в ${Utils.escapeHtml(symbol)}</small></h3><table class="year-table"><thead><tr><th>Месяц</th><th>Доходы</th><th>Расходы</th><th>Баланс</th></tr></thead><tbody>${rows.map((row,index)=>`<tr data-month="${index}" tabindex="0" aria-label="${Utils.getMonthName(row.month)}"><td>${Utils.getMonthName(row.month,false)}</td>${['income','expense','balance'].map(key=>`<td class="${key==='balance'?(row.balance<0?'expense':'income'):key}">${row.future?'—':row[key].toLocaleString('ru-RU',{maximumFractionDigits:2})}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        table.querySelectorAll('[data-month]').forEach(row=>{
+            row.onclick=()=>selectYearMonth(Number(row.dataset.month));
+            row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click();}};
+        });
+        const now=new Date();
+        selectYearMonth(Utils.parseDate(startDate).getFullYear()===now.getFullYear()?now.getMonth():0);
+    }
 }
 
-/**
- * Рендер круговых диаграмм
- */
 function renderPieCharts(stats, currency) {
     const expenseCategories = Object.values(stats.byCategory).filter(c => c.type === 'expense');
     const incomeCategories = Object.values(stats.byCategory).filter(c => c.type === 'income');
@@ -474,17 +280,17 @@ function renderPieChart(canvasId, categories, currency, type) {
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor: '#FFFFFF',
-                    titleColor: '#1A237E',
-                    bodyColor: '#5C6BC0',
-                    borderColor: '#BBDEFB',
+                    backgroundColor: '#20252c',
+                    titleColor: '#f2f3f5',
+                    bodyColor: '#f2f3f5',
+                    borderColor: '#414c5a',
                     borderWidth: 1,
                     callbacks: {
                         label: (context) => {
                             const value = context.parsed;
                             const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            const percent = Math.round((value / total) * 100);
-                            return `${Utils.formatAmount(value, currency)} (${percent}%)`;
+                            const percent = UI.percent(value, total);
+                            return `${Utils.formatAmount(value, currency)} (${percent})`;
                         }
                     }
                 }
@@ -518,7 +324,7 @@ function renderLegend(containerId, categories, currency, type) {
             <span class="chart-legend-total-amount ${type}">${Utils.formatAmount(total, currency)}</span>
         </div>
     ` + sortedCategories.map((cat, index) => {
-        const percent = Utils.calculatePercent(cat.amount, total);
+        const percent = UI.percent(cat.amount, total);
         const color = colors.backgroundColors[index] || '#BBDEFB';
 
         return `
@@ -529,7 +335,7 @@ function renderLegend(containerId, categories, currency, type) {
                 </div>
                 <div class="chart-legend-values">
                     <div class="chart-legend-amount">${Utils.formatAmount(cat.amount, currency)}</div>
-                    <div class="chart-legend-percent">${percent}%</div>
+                    <div class="chart-legend-percent">${percent}</div>
                 </div>
             </div>
         `;
@@ -714,9 +520,10 @@ function setupReportCopyHandler(stats, currency) {
                 textarea.style.opacity = '0';
                 document.body.appendChild(textarea);
                 textarea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textarea);
-                App.showToast('Отчёт скопирован', 'success');
+                let copied=false;
+                try { copied=document.execCommand('copy'); } catch {}
+                finally { document.body.removeChild(textarea); }
+                App.showToast(copied?'Отчёт скопирован':'Браузер запретил копирование. Выделите текст отчёта вручную.', copied?'success':'error');
             }
         }
     };
@@ -754,20 +561,19 @@ currentDate = window.analyticsState.date;
  * Навигация по периодам
  */
 function navigatePeriod(direction) {
-    const d = new Date(currentDate);
-    
-    switch (currentPeriod) {
-        case 'week': d.setDate(d.getDate() + (direction * 7)); break;
-        case 'month': d.setMonth(d.getMonth() + direction); break;
-        case 'year': d.setFullYear(d.getFullYear() + direction); break;
-    }
-    
-    const now = new Date();
-    currentDate = d > now ? new Date(now) : d;
-    
-    // Сохраняем состояние
-    if (window.analyticsState) {
-        window.analyticsState.period = currentPeriod;
-        window.analyticsState.date = currentDate;
-    }
+    const d=new Date(currentDate);
+    if(currentPeriod==='month'){d.setDate(1);d.setMonth(d.getMonth()+direction);}
+    else if(currentPeriod==='year'){d.setMonth(0,1);d.setFullYear(d.getFullYear()+direction);}
+    else d.setDate(d.getDate()+direction*7);
+    currentDate=d>new Date()?new Date():d;
+    window.analyticsState={period:currentPeriod,date:currentDate};
+}
+
+
+function selectYearMonth(index) {
+    const row=analyticsYearRows[index];
+    if(!row)return;
+    const currency=Auth.getProfile()?.currency||'RUB';
+    document.getElementById('year-details').innerHTML=`<strong>${Utils.getMonthName(row.month)}</strong><div class="year-detail-metrics">${['income','expense','balance'].map((key,i)=>`<div><small>${['Доходы','Расходы','Баланс'][i]}</small><strong class="${key==='balance'?(row.balance<0?'expense':'income'):key}">${row.future?'—':Utils.formatAmount(row[key],currency)}</strong></div>`).join('')}</div><p class="text-secondary text-sm mt-sm">Нажмите на месяц в графике или таблице</p>`;
+    document.querySelectorAll('.year-table [data-month]').forEach(el=>el.classList.toggle('selected',Number(el.dataset.month)===index));
 }

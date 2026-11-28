@@ -1,0 +1,365 @@
+{
+  "sourceCommit": "4da7f71",
+  "note": "Synthetic fixtures generated from the pre-Graphite report, not personal data.",
+  "cases": [
+    {
+      "period": "week",
+      "currency": "RUB",
+      "date": [
+        2026,
+        10,
+        28
+      ],
+      "stats": {
+        "income": 12345.67,
+        "expense": 16421.12,
+        "balance": -4075.45,
+        "byCategory": {
+          "a": {
+            "name": "Зарплата",
+            "type": "income",
+            "amount": 12000
+          },
+          "b": {
+            "name": "Кэшбэк",
+            "type": "income",
+            "amount": 345.67
+          },
+          "c": {
+            "name": "Продукты",
+            "type": "expense",
+            "amount": 16000
+          },
+          "d": {
+            "name": "Дом & ремонт",
+            "type": "expense",
+            "amount": 421.12
+          }
+        }
+      },
+      "text": "Период: 23.11.2026 — 29.11.2026\n\nДоходы: 12 345,67 ₽\nРасходы: 16 421,12 ₽\nБаланс: -4 075,45 ₽\n\nДОХОДЫ: 12 345,67 ₽\n  Зарплата: 12 000 ₽\n  Кэшбэк: 345,67 ₽\n\nРАСХОДЫ: 16 421,12 ₽\n  Продукты: 16 000 ₽\n  Дом & ремонт: 421,12 ₽",
+      "html": "<div style=\"margin-bottom:8px;\">Период: 23.11.2026 — 29.11.2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 12 345,67 ₽</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 16 421,12 ₽</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> -4 075,45 ₽</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 12 345,67 ₽</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Зарплата: 12 000 ₽</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Кэшбэк: 345,67 ₽</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 16 421,12 ₽</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Продукты: 16 000 ₽</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Дом &amp; ремонт: 421,12 ₽</div>"
+    },
+    {
+      "period": "week",
+      "currency": "USD",
+      "date": [
+        2026,
+        10,
+        28
+      ],
+      "stats": {
+        "income": 12345.67,
+        "expense": 16421.12,
+        "balance": -4075.45,
+        "byCategory": {
+          "a": {
+            "name": "Зарплата",
+            "type": "income",
+            "amount": 12000
+          },
+          "b": {
+            "name": "Кэшбэк",
+            "type": "income",
+            "amount": 345.67
+          },
+          "c": {
+            "name": "Продукты",
+            "type": "expense",
+            "amount": 16000
+          },
+          "d": {
+            "name": "Дом & ремонт",
+            "type": "expense",
+            "amount": 421.12
+          }
+        }
+      },
+      "text": "Период: 23.11.2026 — 29.11.2026\n\nДоходы: 12 345,67 $\nРасходы: 16 421,12 $\nБаланс: -4 075,45 $\n\nДОХОДЫ: 12 345,67 $\n  Зарплата: 12 000 $\n  Кэшбэк: 345,67 $\n\nРАСХОДЫ: 16 421,12 $\n  Продукты: 16 000 $\n  Дом & ремонт: 421,12 $",
+      "html": "<div style=\"margin-bottom:8px;\">Период: 23.11.2026 — 29.11.2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 12 345,67 $</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 16 421,12 $</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> -4 075,45 $</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 12 345,67 $</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Зарплата: 12 000 $</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Кэшбэк: 345,67 $</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 16 421,12 $</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Продукты: 16 000 $</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Дом &amp; ремонт: 421,12 $</div>"
+    },
+    {
+      "period": "week",
+      "currency": "EUR",
+      "date": [
+        2026,
+        10,
+        28
+      ],
+      "stats": {
+        "income": 12345.67,
+        "expense": 16421.12,
+        "balance": -4075.45,
+        "byCategory": {
+          "a": {
+            "name": "Зарплата",
+            "type": "income",
+            "amount": 12000
+          },
+          "b": {
+            "name": "Кэшбэк",
+            "type": "income",
+            "amount": 345.67
+          },
+          "c": {
+            "name": "Продукты",
+            "type": "expense",
+            "amount": 16000
+          },
+          "d": {
+            "name": "Дом & ремонт",
+            "type": "expense",
+            "amount": 421.12
+          }
+        }
+      },
+      "text": "Период: 23.11.2026 — 29.11.2026\n\nДоходы: 12 345,67 €\nРасходы: 16 421,12 €\nБаланс: -4 075,45 €\n\nДОХОДЫ: 12 345,67 €\n  Зарплата: 12 000 €\n  Кэшбэк: 345,67 €\n\nРАСХОДЫ: 16 421,12 €\n  Продукты: 16 000 €\n  Дом & ремонт: 421,12 €",
+      "html": "<div style=\"margin-bottom:8px;\">Период: 23.11.2026 — 29.11.2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 12 345,67 €</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 16 421,12 €</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> -4 075,45 €</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 12 345,67 €</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Зарплата: 12 000 €</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Кэшбэк: 345,67 €</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 16 421,12 €</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Продукты: 16 000 €</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Дом &amp; ремонт: 421,12 €</div>"
+    },
+    {
+      "period": "month",
+      "currency": "RUB",
+      "date": [
+        2026,
+        10,
+        28
+      ],
+      "stats": {
+        "income": 12345.67,
+        "expense": 16421.12,
+        "balance": -4075.45,
+        "byCategory": {
+          "a": {
+            "name": "Зарплата",
+            "type": "income",
+            "amount": 12000
+          },
+          "b": {
+            "name": "Кэшбэк",
+            "type": "income",
+            "amount": 345.67
+          },
+          "c": {
+            "name": "Продукты",
+            "type": "expense",
+            "amount": 16000
+          },
+          "d": {
+            "name": "Дом & ремонт",
+            "type": "expense",
+            "amount": 421.12
+          }
+        }
+      },
+      "text": "Период: Ноябрь 2026\n\nДоходы: 12 345,67 ₽\nРасходы: 16 421,12 ₽\nБаланс: -4 075,45 ₽\n\nДОХОДЫ: 12 345,67 ₽\n  Зарплата: 12 000 ₽\n  Кэшбэк: 345,67 ₽\n\nРАСХОДЫ: 16 421,12 ₽\n  Продукты: 16 000 ₽\n  Дом & ремонт: 421,12 ₽",
+      "html": "<div style=\"margin-bottom:8px;\">Период: Ноябрь 2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 12 345,67 ₽</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 16 421,12 ₽</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> -4 075,45 ₽</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 12 345,67 ₽</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Зарплата: 12 000 ₽</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Кэшбэк: 345,67 ₽</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 16 421,12 ₽</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Продукты: 16 000 ₽</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Дом &amp; ремонт: 421,12 ₽</div>"
+    },
+    {
+      "period": "month",
+      "currency": "USD",
+      "date": [
+        2026,
+        10,
+        28
+      ],
+      "stats": {
+        "income": 12345.67,
+        "expense": 16421.12,
+        "balance": -4075.45,
+        "byCategory": {
+          "a": {
+            "name": "Зарплата",
+            "type": "income",
+            "amount": 12000
+          },
+          "b": {
+            "name": "Кэшбэк",
+            "type": "income",
+            "amount": 345.67
+          },
+          "c": {
+            "name": "Продукты",
+            "type": "expense",
+            "amount": 16000
+          },
+          "d": {
+            "name": "Дом & ремонт",
+            "type": "expense",
+            "amount": 421.12
+          }
+        }
+      },
+      "text": "Период: Ноябрь 2026\n\nДоходы: 12 345,67 $\nРасходы: 16 421,12 $\nБаланс: -4 075,45 $\n\nДОХОДЫ: 12 345,67 $\n  Зарплата: 12 000 $\n  Кэшбэк: 345,67 $\n\nРАСХОДЫ: 16 421,12 $\n  Продукты: 16 000 $\n  Дом & ремонт: 421,12 $",
+      "html": "<div style=\"margin-bottom:8px;\">Период: Ноябрь 2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 12 345,67 $</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 16 421,12 $</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> -4 075,45 $</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 12 345,67 $</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Зарплата: 12 000 $</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Кэшбэк: 345,67 $</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 16 421,12 $</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Продукты: 16 000 $</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Дом &amp; ремонт: 421,12 $</div>"
+    },
+    {
+      "period": "month",
+      "currency": "EUR",
+      "date": [
+        2026,
+        10,
+        28
+      ],
+      "stats": {
+        "income": 12345.67,
+        "expense": 16421.12,
+        "balance": -4075.45,
+        "byCategory": {
+          "a": {
+            "name": "Зарплата",
+            "type": "income",
+            "amount": 12000
+          },
+          "b": {
+            "name": "Кэшбэк",
+            "type": "income",
+            "amount": 345.67
+          },
+          "c": {
+            "name": "Продукты",
+            "type": "expense",
+            "amount": 16000
+          },
+          "d": {
+            "name": "Дом & ремонт",
+            "type": "expense",
+            "amount": 421.12
+          }
+        }
+      },
+      "text": "Период: Ноябрь 2026\n\nДоходы: 12 345,67 €\nРасходы: 16 421,12 €\nБаланс: -4 075,45 €\n\nДОХОДЫ: 12 345,67 €\n  Зарплата: 12 000 €\n  Кэшбэк: 345,67 €\n\nРАСХОДЫ: 16 421,12 €\n  Продукты: 16 000 €\n  Дом & ремонт: 421,12 €",
+      "html": "<div style=\"margin-bottom:8px;\">Период: Ноябрь 2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 12 345,67 €</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 16 421,12 €</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> -4 075,45 €</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 12 345,67 €</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Зарплата: 12 000 €</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Кэшбэк: 345,67 €</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 16 421,12 €</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Продукты: 16 000 €</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Дом &amp; ремонт: 421,12 €</div>"
+    },
+    {
+      "period": "year",
+      "currency": "RUB",
+      "date": [
+        2026,
+        10,
+        28
+      ],
+      "stats": {
+        "income": 12345.67,
+        "expense": 16421.12,
+        "balance": -4075.45,
+        "byCategory": {
+          "a": {
+            "name": "Зарплата",
+            "type": "income",
+            "amount": 12000
+          },
+          "b": {
+            "name": "Кэшбэк",
+            "type": "income",
+            "amount": 345.67
+          },
+          "c": {
+            "name": "Продукты",
+            "type": "expense",
+            "amount": 16000
+          },
+          "d": {
+            "name": "Дом & ремонт",
+            "type": "expense",
+            "amount": 421.12
+          }
+        }
+      },
+      "text": "Период: 2026\n\nДоходы: 12 345,67 ₽\nРасходы: 16 421,12 ₽\nБаланс: -4 075,45 ₽\n\nДОХОДЫ: 12 345,67 ₽\n  Зарплата: 12 000 ₽\n  Кэшбэк: 345,67 ₽\n\nРАСХОДЫ: 16 421,12 ₽\n  Продукты: 16 000 ₽\n  Дом & ремонт: 421,12 ₽",
+      "html": "<div style=\"margin-bottom:8px;\">Период: 2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 12 345,67 ₽</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 16 421,12 ₽</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> -4 075,45 ₽</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 12 345,67 ₽</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Зарплата: 12 000 ₽</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Кэшбэк: 345,67 ₽</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 16 421,12 ₽</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Продукты: 16 000 ₽</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Дом &amp; ремонт: 421,12 ₽</div>"
+    },
+    {
+      "period": "year",
+      "currency": "USD",
+      "date": [
+        2026,
+        10,
+        28
+      ],
+      "stats": {
+        "income": 12345.67,
+        "expense": 16421.12,
+        "balance": -4075.45,
+        "byCategory": {
+          "a": {
+            "name": "Зарплата",
+            "type": "income",
+            "amount": 12000
+          },
+          "b": {
+            "name": "Кэшбэк",
+            "type": "income",
+            "amount": 345.67
+          },
+          "c": {
+            "name": "Продукты",
+            "type": "expense",
+            "amount": 16000
+          },
+          "d": {
+            "name": "Дом & ремонт",
+            "type": "expense",
+            "amount": 421.12
+          }
+        }
+      },
+      "text": "Период: 2026\n\nДоходы: 12 345,67 $\nРасходы: 16 421,12 $\nБаланс: -4 075,45 $\n\nДОХОДЫ: 12 345,67 $\n  Зарплата: 12 000 $\n  Кэшбэк: 345,67 $\n\nРАСХОДЫ: 16 421,12 $\n  Продукты: 16 000 $\n  Дом & ремонт: 421,12 $",
+      "html": "<div style=\"margin-bottom:8px;\">Период: 2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 12 345,67 $</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 16 421,12 $</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> -4 075,45 $</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 12 345,67 $</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Зарплата: 12 000 $</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Кэшбэк: 345,67 $</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 16 421,12 $</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Продукты: 16 000 $</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Дом &amp; ремонт: 421,12 $</div>"
+    },
+    {
+      "period": "year",
+      "currency": "EUR",
+      "date": [
+        2026,
+        10,
+        28
+      ],
+      "stats": {
+        "income": 12345.67,
+        "expense": 16421.12,
+        "balance": -4075.45,
+        "byCategory": {
+          "a": {
+            "name": "Зарплата",
+            "type": "income",
+            "amount": 12000
+          },
+          "b": {
+            "name": "Кэшбэк",
+            "type": "income",
+            "amount": 345.67
+          },
+          "c": {
+            "name": "Продукты",
+            "type": "expense",
+            "amount": 16000
+          },
+          "d": {
+            "name": "Дом & ремонт",
+            "type": "expense",
+            "amount": 421.12
+          }
+        }
+      },
+      "text": "Период: 2026\n\nДоходы: 12 345,67 €\nРасходы: 16 421,12 €\nБаланс: -4 075,45 €\n\nДОХОДЫ: 12 345,67 €\n  Зарплата: 12 000 €\n  Кэшбэк: 345,67 €\n\nРАСХОДЫ: 16 421,12 €\n  Продукты: 16 000 €\n  Дом & ремонт: 421,12 €",
+      "html": "<div style=\"margin-bottom:8px;\">Период: 2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 12 345,67 €</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 16 421,12 €</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> -4 075,45 €</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 12 345,67 €</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Зарплата: 12 000 €</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Кэшбэк: 345,67 €</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 16 421,12 €</b></div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Продукты: 16 000 €</div><div style=\"margin-bottom:2px; padding-left:12px; font-weight:normal;\">Дом &amp; ремонт: 421,12 €</div>"
+    },
+    {
+      "period": "month",
+      "currency": "RUB",
+      "date": [
+        2026,
+        0,
+        31
+      ],
+      "stats": {
+        "income": 0,
+        "expense": 0,
+        "balance": 0,
+        "byCategory": {}
+      },
+      "text": "Период: Январь 2026\n\nДоходы: 0 ₽\nРасходы: 0 ₽\nБаланс: 0 ₽\n\nДОХОДЫ: 0 ₽\n  Нет данных\n\nРАСХОДЫ: 0 ₽\n  Нет данных",
+      "html": "<div style=\"margin-bottom:8px;\">Период: Январь 2026</div><br><div style=\"margin-bottom:4px;\"><b>Доходы:</b> 0 ₽</div><div style=\"margin-bottom:4px;\"><b>Расходы:</b> 0 ₽</div><div style=\"margin-bottom:4px;\"><b>Баланс:</b> 0 ₽</div><br><div style=\"margin-bottom:4px;\"><b>ДОХОДЫ: 0 ₽</b></div><div style=\"margin-bottom:2px; padding-left:12px; color:#999; font-weight:normal;\">Нет данных</div><br><div style=\"margin-bottom:4px;\"><b>РАСХОДЫ: 0 ₽</b></div><div style=\"margin-bottom:2px; padding-left:12px; color:#999; font-weight:normal;\">Нет данных</div>"
+    }
+  ]
+}

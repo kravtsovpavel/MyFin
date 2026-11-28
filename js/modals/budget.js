@@ -14,7 +14,7 @@ function showBudgetModal(userId, profile) {
     const html = `
         <div class="modal-header">
             <h2 class="modal-title">${currentBudget ? 'Изменить бюджет' : 'Установить бюджет'}</h2>
-            <button class="modal-close" onclick="App.closeModal()">×</button>
+            <button class="modal-close" data-action="close-modal">×</button>
         </div>
         <div class="modal-body">
             <div class="form-group">
@@ -34,7 +34,7 @@ function showBudgetModal(userId, profile) {
             ${currentBudget ? `
                 <button id="clear-budget-btn" class="btn btn-secondary">Очистить</button>
             ` : ''}
-            <button class="btn btn-secondary" onclick="App.closeModal()">Отмена</button>
+            <button class="btn btn-secondary" data-action="close-modal">Отмена</button>
             <button id="save-budget-btn" class="btn btn-primary">Сохранить</button>
         </div>
     `;

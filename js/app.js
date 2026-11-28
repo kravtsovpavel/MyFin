@@ -12,6 +12,23 @@ const App = {
      */
     async init() {
         console.log('MyFin initializing...');
+        // Explicit actions keep HTML free of executable event attributes (CSP).
+        document.addEventListener('click', (event) => {
+            const target = event.target.closest('[data-action]');
+            if (!target) return;
+            const action = target.dataset.action;
+            if (action === 'close-modal') this.closeModal();
+            if (action === 'retry-route') Router.handleRoute();
+            if (action === 'categories') { this.closeModal(); Router.navigate('categories'); }
+            if (action === 'switch-period' && ['week','month','year'].includes(target.dataset.period)) window.switchPeriod(target.dataset.period);
+            if (action === 'previous-period') window.navigatePeriodAndLoad(-1);
+            if (action === 'next-period') window.navigatePeriodAndLoad(1);
+        });
+        document.addEventListener('keydown', event => {
+            if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-action][role="link"]')) {
+                event.preventDefault(); event.target.click();
+            }
+        });
 
         // Инициализация роутера
         Router.init();
@@ -31,6 +48,10 @@ const App = {
      * Показать экран входа
      */
     showLogin() {
+        for (const canvas of document.querySelectorAll('canvas')) Chart.getChart(canvas)?.destroy();
+        document.getElementById('main-content').replaceChildren();
+        this.closeModal();
+        Storage.clearMyFinCache();
         document.getElementById('login-screen').style.display = 'flex';
         document.getElementById('app').style.display = 'none';
         
@@ -79,6 +100,14 @@ const App = {
         
         container.innerHTML = content;
         overlay.style.display = 'flex';
+        document.getElementById('app').inert = true;
+        document.body.classList.add('modal-open');
+        this._previousFocus = document.activeElement;
+        container.setAttribute('role', 'dialog');
+        container.setAttribute('aria-modal', 'true');
+        const heading = container.querySelector('.modal-title');
+        if (heading) { heading.id = 'active-modal-title'; container.setAttribute('aria-labelledby', heading.id); }
+        queueMicrotask(() => container.querySelector('input:not([type="hidden"]), button, select')?.focus());
         
         // Обработчик закрытия по клику на overlay
         const closeHandler = (e) => {
@@ -94,6 +123,12 @@ const App = {
         const escHandler = (e) => {
             if (e.key === 'Escape') {
                 this.closeModal(true);
+            }
+            if (e.key === 'Tab') {
+                const controls = [...container.querySelectorAll('button:not(:disabled),input:not([type="hidden"]):not(:disabled),select,textarea,a[href],[tabindex="0"]')].filter(el=>el.getClientRects().length);
+                const first=controls[0], last=controls[controls.length-1];
+                if (e.shiftKey && document.activeElement===first) {e.preventDefault();last?.focus();}
+                else if (!e.shiftKey && document.activeElement===last) {e.preventDefault();first?.focus();}
             }
         };
         this._modalEscHandler = escHandler;
@@ -127,7 +162,10 @@ const App = {
         CustomDatePicker.destroy('transaction-date-picker');
 
         overlay.style.display = 'none';
+        document.getElementById('app').inert = false;
         container.innerHTML = '';
+        document.body.classList.remove('modal-open');
+        this._previousFocus?.focus?.();
 
         if (onClose) onClose();
     },

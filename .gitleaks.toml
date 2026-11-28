@@ -1,0 +1,10 @@
+title = "MyFin secret scanning"
+[extend]
+useDefault = true
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Browser publishable keys are intentionally public; private keys remain forbidden"
+condition = "AND"
+paths = ['''^(?:\.site/)?js/config(?:\.local)?\.js$''']
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']

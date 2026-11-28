@@ -1,3 +1,4 @@
+let transactionsRequest=0;
 // ========================================
 // MyFin - Страница всех операций
 // ========================================
@@ -23,26 +24,11 @@ async function renderTransactions() {
     currentFilters.page = 1;
 
     mainContent.innerHTML = `
-        <!-- Мобильный хедер -->
-        <div class="mobile-header">
-            <svg class="mobile-header-logo" viewBox="0 0 100 100">
-                <defs>
-                    <linearGradient id="mobHeaderGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" style="stop-color:#1E88E5"/>
-                        <stop offset="100%" style="stop-color:#0D47A1"/>
-                    </linearGradient>
-                </defs>
-                <rect width="100" height="100" rx="22" fill="url(#mobHeaderGrad4)"/>
-                <text x="50" y="44" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#FFC107" text-anchor="middle">My</text>
-                <text x="50" y="74" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="white" text-anchor="middle">Fin</text>
-                
-            </svg>
-            <span class="mobile-header-title">Операции</span>
-        </div>
+${UI.pageHeader("Операции", "", '<button id="add-transaction-btn" class="btn btn-primary">+ Операция</button>')}
         
         <div class="transactions-page">
-            <!-- Фильтры -->
-            <div class="card transactions-filters">
+            <div class="operations-toolbar"><label class="search-field">${UI.icon('search')}<input type="search" id="transaction-search" class="form-input" placeholder="Поиск по комментарию" aria-label="Поиск по комментарию" maxlength="100"></label></div>
+            <details class="card filters-disclosure" ${Utils.isMobile()?'':'open'}><summary>Фильтры</summary><div class="transactions-filters">
                 <div class="filter-row">
                     <select id="filter-type" class="form-select">
                         <option value="">Все типы</option>
@@ -83,6 +69,7 @@ async function renderTransactions() {
                 </div>
             </div>
             
+            </details><p id="operations-count" class="operations-count" aria-live="polite"></p>
             <!-- Список транзакций -->
             <div id="transactions-list" class="transaction-list">
                 <div class="text-center text-secondary py-lg">Загрузка...</div>
@@ -90,15 +77,30 @@ async function renderTransactions() {
             
             <!-- Пагинация -->
             <div id="pagination" class="pagination">
-                <button id="prev-page-btn" class="pagination-btn" disabled>← Назад</button>
+                <button id="prev-page-btn" class="pagination-btn" disabled>← Более новые</button>
                 <span id="pagination-info" class="pagination-info">Стр. 1</span>
-                <button id="next-page-btn" class="pagination-btn">Вперёд →</button>
+                <button id="next-page-btn" class="pagination-btn">Более старые →</button>
             </div>
         </div>
     `;
 
+    document.getElementById('add-transaction-btn').onclick=()=>showTransactionModal();
+    document.getElementById('transaction-search').value=currentFilters.search||'';
+    document.getElementById('transaction-search').oninput=Utils.debounce(e=>{
+        if(!document.getElementById('transactions-list'))return;
+        currentFilters.search=e.target.value.trim();currentFilters.page=1;
+        loadTransactions(userId,currency);
+    },300);
     // Загружаем категории для фильтра
-    await loadCategoriesForFilter(userId);
+    document.getElementById('filter-type').value=currentFilters.type||'';
+    await loadCategoriesForFilter(userId,currentFilters.type);
+    if(!document.getElementById('transactions-list'))return;
+    document.getElementById('filter-category').value=currentFilters.categoryId||'';
+    for(const [key,field] of [['dateFrom','from'],['dateTo','to']]){
+        const value=currentFilters[key];
+        document.getElementById(`filter-date-${field}`).value=value||'';
+        if(value){const label=document.getElementById(`filter-date-${field}-text`);label.textContent=Utils.formatDate(value);label.classList.remove('empty');}
+    }
 
     // При изменении типа фильтра обновляем список категорий
     document.getElementById('filter-type')?.addEventListener('change', (e) => {
@@ -108,13 +110,13 @@ async function renderTransactions() {
     });
     
     // Инициализация кастомных календарей для фильтров
-    CustomDatePicker.init('filter-date-from-picker', null, (selectedDate) => {
+    CustomDatePicker.init('filter-date-from-picker', currentFilters.dateFrom, (selectedDate) => {
         document.getElementById('filter-date-from').value = selectedDate;
         document.getElementById('filter-date-from-text').textContent = Utils.formatDate(selectedDate);
         document.getElementById('filter-date-from-text').classList.remove('empty');
     });
 
-    CustomDatePicker.init('filter-date-to-picker', null, (selectedDate) => {
+    CustomDatePicker.init('filter-date-to-picker', currentFilters.dateTo, (selectedDate) => {
         document.getElementById('filter-date-to').value = selectedDate;
         document.getElementById('filter-date-to-text').textContent = Utils.formatDate(selectedDate);
         document.getElementById('filter-date-to-text').classList.remove('empty');
@@ -208,10 +210,13 @@ async function loadTransactions(userId, currency) {
     const list = document.getElementById('transactions-list');
     if (!list) return;
     
+    const request=++transactionsRequest;
     list.innerHTML = '<div class="text-center text-secondary py-lg">Загрузка...</div>';
     
     try {
         const result = await API.getTransactionsPaginated(userId, currentFilters);
+        if(request!==transactionsRequest||!list.isConnected)return;
+        document.getElementById('operations-count').textContent=`${result.total} операций · ${currentFilters.dateFrom||currentFilters.dateTo?'Выбранные даты':'Все даты'}`;
         const transactions = result.data || [];
         currentPageTransactions = transactions;
         
@@ -239,31 +244,10 @@ async function loadTransactions(userId, currency) {
  * @returns {string}
  */
 function renderTransactionsList(transactions, currency) {
-    return transactions.map(t => {
-        const isIncome = t.type === TRANSACTION_TYPE.INCOME;
-        const amountClass = isIncome ? 'income' : 'expense';
-        const sign = isIncome ? '+' : '-';
-        
-        return `
-            <div class="transaction-item" data-id="${t.id}">
-                <div class="transaction-category">
-                    <span>${Utils.escapeHtml(t.category?.name || 'Без категории')}</span>
-                </div>
-                <div class="transaction-amount ${amountClass}">
-                    ${sign}${Utils.formatAmount(t.amount, currency)}
-                </div>
-                <div class="transaction-date">${Utils.formatDate(t.transaction_date)}</div>
-                ${t.comment ? `<div class="transaction-comment">${Utils.escapeHtml(t.comment)}</div>` : ''}
-            </div>
-        `;
-    }).join('');
+    return transactions.map(t=>UI.transactionRow(t,currency)).join('');
 }
 
-/**
- * Обновление пагинации
- * @param {number} total - общее количество
- * @param {string} currency - валюта
- */
+
 function updatePagination(total) {
     const perPage = APP_CONFIG.TRANSACTIONS_PER_PAGE;
     const totalPages = Math.ceil(total / perPage);
@@ -298,17 +282,19 @@ function setupTransactionsHandlers(userId, currency) {
         const dateFromInput = document.getElementById('filter-date-from');
         const dateToInput = document.getElementById('filter-date-to');
         
-        currentFilters = {
+        const nextFilters = {
             page: 1,
             type: typeSelect?.value || null,
             categoryId: categorySelect?.value || null,
             dateFrom: dateFromInput?.value || null,
-            dateTo: dateToInput?.value || null
+            dateTo: dateToInput?.value || null,
+            search: document.getElementById('transaction-search')?.value.trim() || null
         };
         
+        if(nextFilters.dateFrom&&nextFilters.dateTo&&nextFilters.dateFrom>nextFilters.dateTo){App.showToast('Дата начала позже даты окончания','error');return;}
+        currentFilters=nextFilters;
         loadTransactions(userId, currency);
     });
-    
     // Сброс фильтров
     document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
         currentFilters = {
@@ -319,6 +305,7 @@ function setupTransactionsHandlers(userId, currency) {
             dateTo: null
         };
 
+        document.getElementById('transaction-search').value = '';
         document.getElementById('filter-type').value = '';
         document.getElementById('filter-category').value = '';
         document.getElementById('filter-date-from').value = '';
@@ -338,6 +325,11 @@ function setupTransactionsHandlers(userId, currency) {
         // Сбрасываем состояния календарей
         CustomDatePicker.destroy('filter-date-from-picker');
         CustomDatePicker.destroy('filter-date-to-picker');
+        for(const key of ['from','to'])CustomDatePicker.init('filter-date-'+key+'-picker',null,date=>{
+            document.getElementById('filter-date-'+key).value=date;
+            document.getElementById('filter-date-'+key+'-text').textContent=Utils.formatDate(date);
+            document.getElementById('filter-date-'+key+'-text').classList.remove('empty');
+        });
 
         // Загружаем все категории
         loadCategoriesForFilter(userId, null);
@@ -503,8 +495,10 @@ ${expenseCategories.length > 0 ? expenseCategories.map(cat => `  ${cat.name}: ${
             textarea.style.opacity = '0';
             document.body.appendChild(textarea);
             textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
+            let copied=false;
+            try { copied=document.execCommand('copy'); }
+            finally { document.body.removeChild(textarea); }
+            if(!copied){App.showToast('Браузер запретил копирование','error');return;}
         }
 
         App.showToast('Отчёт скопирован', 'success');

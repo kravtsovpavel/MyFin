@@ -331,10 +331,7 @@ const Utils = {
      * @returns {string}
      */
     escapeHtml(text) {
-        if (!text) return '';
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        return String(text ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     },
 
     /**
@@ -434,35 +431,9 @@ const Utils = {
      * @returns {{backgroundColors: string[], borderColors: string[]}}
      */
     getChartColors(count, type = null) {
-        // Палитра для расходов (тёплые цвета)
-        const expenseColors = [
-            '#EF4444', '#F97316', '#F59E0B', '#EAB308',
-            '#EC4899', '#D946EF', '#F43F5E', '#DC2626',
-            '#EA580C', '#CA8A04', '#DB2777', '#C026D3'
-        ];
-
-        // Палитра для доходов (холодные/зелёные цвета)
-        const incomeColors = [
-            '#10B981', '#3B82F6', '#06B6D4', '#14B8A6',
-            '#84CC16', '#22D3EE', '#6366F1', '#059669',
-            '#2563EB', '#0891B2', '#0D9488', '#4F46E5'
-        ];
-
-        // Общая палитра (без указания типа)
-        const defaultColors = [
-            '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B',
-            '#EF4444', '#06B6D4', '#84CC16', '#F97316', '#6366F1',
-            '#14B8A6', '#A855F7', '#D946EF', '#F43F5E', '#22D3EE'
-        ];
-
-        const colors = type === 'expense' ? expenseColors
-            : type === 'income' ? incomeColors
-            : defaultColors;
-
-        const backgroundColors = colors.slice(0, count).map(c => c + '80');
-        const borderColors = colors.slice(0, count);
-
-        return { backgroundColors, borderColors };
+        const hue = type === 'expense' ? 10 : 153;
+        const colors=Array.from({length:count},(_,index)=>`hsl(${hue} 35% ${43 + ((index * 11) % 34)}%)`);
+        return { backgroundColors:colors, borderColors:colors.map(()=>'#2a313b') };
     },
 
     /**

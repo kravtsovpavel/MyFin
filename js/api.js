@@ -3,11 +3,41 @@
 // ========================================
 
 const API = {
+    transactionPayload(data) {
+        const amount=Number(data.amount);
+        if(!Number.isFinite(amount)||amount<=0||amount>9999999999.99)throw new Error('Некорректная сумма');
+        if(!['income','expense'].includes(data.type))throw new Error('Некорректный тип');
+        const date=data.transaction_date||'';
+        const parsed=new Date(`${date}T12:00:00Z`);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)throw new Error('Некорректная дата');
+        if(data.comment && (typeof data.comment!=='string'||data.comment.length>200))throw new Error('Слишком длинный комментарий');
+        return {amount,type:data.type,category_id:data.category_id||null,transaction_date:data.transaction_date,comment:data.comment||null};
+    },
+
+    async readTransactions(userId, filters = {}, limit = Infinity) {
+    const rows=[];
+    const batchSize=1000;
+    for(let offset=0;offset<limit;offset+=batchSize){
+        let query=db.from('transactions').select('*, category:categories(id,name,emoji,type)').eq('user_id',userId);
+        if(filters.type)query=query.eq('type',filters.type);
+        if(filters.categoryId)query=query.eq('category_id',filters.categoryId);
+        if(filters.dateFrom)query=query.gte('transaction_date',filters.dateFrom);
+        if(filters.dateTo)query=query.lte('transaction_date',filters.dateTo);
+        if(filters.search)query=query.ilike('comment',`%${filters.search.replace(/[\\%_]/g, char=>'\\'+char)}%`);
+        const take=Math.min(batchSize,limit-offset);
+        const {data,error}=await query.order('transaction_date',{ascending:false}).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+take-1);
+        if(error)throw error;
+        rows.push(...(data||[]));
+        if(!data||data.length<take)break;
+    }
+    return rows;
+},
+
     /**
      * Получить текущую сессию
      */
     async getSession() {
-        const { data: { session }, error } = await supabase.auth.getSession();
+        const { data: { session }, error } = await db.auth.getSession();
         if (error) throw error;
         return session;
     },
@@ -16,7 +46,7 @@ const API = {
      * Войти через Google OAuth
      */
     async signInWithGoogle() {
-        const { data, error } = await supabase.auth.signInWithOAuth({
+        const { data, error } = await db.auth.signInWithOAuth({
             provider: 'google',
             options: {
                 redirectTo: window.location.origin + window.location.pathname
@@ -30,7 +60,7 @@ const API = {
      * Выйти из системы
      */
     async signOut() {
-        const { error } = await supabase.auth.signOut();
+        const { error } = await db.auth.signOut();
         if (error) throw error;
     },
 
@@ -38,7 +68,7 @@ const API = {
      * Получить профиль пользователя
      */
     async getProfile(userId) {
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('profiles')
             .select('*')
             .eq('id', userId)
@@ -54,7 +84,7 @@ const API = {
      * подготовки записи в profiles.
      */
     async getOrCreateProfile(user) {
-        const { data: existingProfile, error: selectError } = await supabase
+        const { data: existingProfile, error: selectError } = await db
             .from('profiles')
             .select('*')
             .eq('id', user.id)
@@ -68,7 +98,7 @@ const API = {
             throw new Error('Не удалось получить email пользователя');
         }
 
-        const { data: createdProfile, error: insertError } = await supabase
+        const { data: createdProfile, error: insertError } = await db
             .from('profiles')
             .upsert({ id: user.id, email }, { onConflict: 'id' })
             .select()
@@ -82,7 +112,12 @@ const API = {
      * Обновить профиль пользователя
      */
     async updateProfile(userId, updates) {
-        const { data, error } = await supabase
+        updates = Object.fromEntries(Object.entries(updates).filter(([key])=>['display_name','currency','week_start','monthly_budget'].includes(key)));
+        if (updates.display_name && updates.display_name.length>50) throw new Error('Слишком длинное имя');
+        if (updates.currency && !APP_CONFIG.CURRENCIES.some(c=>c.code===updates.currency)) throw new Error('Некорректная валюта');
+        if (updates.week_start && !['monday','sunday'].includes(updates.week_start)) throw new Error('Некорректный день недели');
+        if (updates.monthly_budget != null && (!Number.isFinite(updates.monthly_budget) || updates.monthly_budget < 0 || updates.monthly_budget>9999999999.99)) throw new Error('Некорректный бюджет');
+        const { data, error } = await db
             .from('profiles')
             .update(updates)
             .eq('id', userId)
@@ -97,7 +132,7 @@ const API = {
      * Получить все категории пользователя
      */
     async getCategories(userId) {
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('categories')
             .select('*')
             .eq('user_id', userId)
@@ -111,7 +146,7 @@ const API = {
      * Получить категории по типу
      */
     async getCategoriesByType(userId, type) {
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('categories')
             .select('*')
             .eq('user_id', userId)
@@ -126,7 +161,8 @@ const API = {
      * Создать категорию
      */
     async createCategory(userId, name, emoji, type) {
-        const { data, error } = await supabase
+        if (!name?.trim() || name.length>50 || !['income','expense'].includes(type)) throw new Error('Некорректная категория');
+        const { data, error } = await db
             .from('categories')
             .insert({
                 user_id: userId,
@@ -145,7 +181,9 @@ const API = {
      * Обновить категорию
      */
     async updateCategory(categoryId, updates) {
-        const { data, error } = await supabase
+        updates = Object.fromEntries(Object.entries(updates).filter(([key])=>['name','emoji'].includes(key)));
+        if (updates.name !== undefined && (!updates.name.trim() || updates.name.length>50)) throw new Error('Некорректное название');
+        const { data, error } = await db
             .from('categories')
             .update(updates)
             .eq('id', categoryId)
@@ -160,7 +198,7 @@ const API = {
      * Удалить категорию
      */
     async deleteCategory(categoryId) {
-        const { error } = await supabase
+        const { error } = await db
             .from('categories')
             .delete()
             .eq('id', categoryId);
@@ -172,7 +210,7 @@ const API = {
      * Получить количество категорий по типу
      */
     async getCategoryCount(userId, type) {
-        const { count, error } = await supabase
+        const { count, error } = await db
             .from('categories')
             .select('id', { count: 'exact', head: true })
             .eq('user_id', userId)
@@ -189,9 +227,8 @@ const API = {
      * @returns {boolean}
      */
     async hasTransactionsForCategory(userId, categoryId) {
-        console.log(`[API] Checking transactions for category: ${categoryId}, user: ${userId}`);
         
-        const { count, error } = await supabase
+        const { count, error } = await db
             .from('transactions')
             .select('*', { count: 'exact', head: true })
             .eq('user_id', userId)
@@ -199,35 +236,16 @@ const API = {
 
         if (error) {
             console.error('Error checking transactions:', error);
-            return false;
+            throw error;
         }
 
-        console.log(`[API] Transactions count: ${count}`);
         return (count || 0) > 0;
     },
 
     /**
      * Получить все транзакции пользователя
      */
-    async getTransactions(userId, limit = 1000) {
-        const { data, error } = await supabase
-            .from('transactions')
-            .select(`
-                *,
-                category:categories (
-                    id,
-                    name,
-                    emoji,
-                    type
-                )
-            `)
-            .eq('user_id', userId)
-            .order('transaction_date', { ascending: false })
-            .limit(limit);
-        
-        if (error) throw error;
-        return data || [];
-    },
+    async getTransactions(userId,limit=Infinity){return this.readTransactions(userId,{},limit);},
 
     /**
      * Получить транзакции с пагинацией и фильтрами
@@ -239,10 +257,11 @@ const API = {
             type = null,
             categoryId = null,
             dateFrom = null,
-            dateTo = null
+            dateTo = null,
+            search = null
         } = options;
 
-        let query = supabase
+        let query = db
             .from('transactions')
             .select(`
                 *,
@@ -271,9 +290,12 @@ const API = {
             query = query.lte('transaction_date', dateTo);
         }
 
-        const offset = (page - 1) * perPage;
+        if(search)query=query.ilike('comment',`%${search.replace(/[\\%_]/g, char=>'\\'+char)}%`);
+        const offset = (Math.max(1,page) - 1) * perPage;
         const { data, count, error } = await query
             .order('transaction_date', { ascending: false })
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: false })
             .range(offset, offset + perPage - 1);
 
         if (error) throw error;
@@ -286,26 +308,7 @@ const API = {
     /**
      * Получить транзакции за период
      */
-    async getTransactionsByPeriod(userId, startDate, endDate) {
-        const { data, error } = await supabase
-            .from('transactions')
-            .select(`
-                *,
-                category:categories (
-                    id,
-                    name,
-                    emoji,
-                    type
-                )
-            `)
-            .eq('user_id', userId)
-            .gte('transaction_date', startDate)
-            .lte('transaction_date', endDate)
-            .order('transaction_date', { ascending: true });
-
-        if (error) throw error;
-        return data || [];
-    },
+    async getTransactionsByPeriod(userId,startDate,endDate){return this.readTransactions(userId,{dateFrom:startDate,dateTo:endDate});},
 
     /**
      * Получить транзакции по дням для графика
@@ -335,11 +338,11 @@ const API = {
      * Создать транзакцию
      */
     async createTransaction(userId, transactionData) {
-        const { data, error } = await supabase
+        const { data, error } = await db
             .from('transactions')
             .insert({
-                user_id: userId,
-                ...transactionData
+                ...this.transactionPayload(transactionData),
+                user_id: userId
             })
             .select(`
                 *,
@@ -360,7 +363,8 @@ const API = {
      * Обновить транзакцию
      */
     async updateTransaction(transactionId, updates) {
-        const { data, error } = await supabase
+        updates = this.transactionPayload(updates);
+        const { data, error } = await db
             .from('transactions')
             .update(updates)
             .eq('id', transactionId)
@@ -383,7 +387,7 @@ const API = {
      * Удалить транзакцию
      */
     async deleteTransaction(transactionId) {
-        const { error } = await supabase
+        const { error } = await db
             .from('transactions')
             .delete()
             .eq('id', transactionId);
@@ -409,7 +413,7 @@ const API = {
         };
 
         transactions.forEach(t => {
-            const amount = parseFloat(t.amount);
+            const amount = Math.round(Number(t.amount)*100);
             if (t.type === TRANSACTION_TYPE.INCOME) {
                 stats.income += amount;
             } else {
@@ -431,7 +435,9 @@ const API = {
             stats.byCategory[categoryId].amount += amount;
         });
 
-        stats.balance = stats.income - stats.expense;
+        stats.balance = (stats.income - stats.expense)/100;
+        stats.income/=100;stats.expense/=100;
+        Object.values(stats.byCategory).forEach(category=>category.amount/=100);
 
         return stats;
     },
@@ -456,7 +462,7 @@ const API = {
      */
     async deleteAllUserData(userId) {
         // Удаляем все транзакции
-        const { error: transactionsError } = await supabase
+        const { error: transactionsError } = await db
             .from('transactions')
             .delete()
             .eq('user_id', userId);
@@ -464,7 +470,7 @@ const API = {
         if (transactionsError) throw transactionsError;
 
         // Удаляем все категории
-        const { error: categoriesError } = await supabase
+        const { error: categoriesError } = await db
             .from('categories')
             .delete()
             .eq('user_id', userId);
@@ -472,7 +478,7 @@ const API = {
         if (categoriesError) throw categoriesError;
 
         // Сбрасываем бюджет в профиле
-        const { error: profileError } = await supabase
+        const { error: profileError } = await db
             .from('profiles')
             .update({ monthly_budget: null })
             .eq('id', userId);
@@ -483,20 +489,11 @@ const API = {
     /**
      * Экспорт всех транзакций пользователя
      */
-    async exportAllTransactions(userId) {
-        const transactions = await this.getTransactions(userId, 10000);
-        return transactions;
-    },
+    async exportAllTransactions(userId){return this.readTransactions(userId);},
 
     /**
      * Экспорт транзакций с фильтрами
      */
-    async exportFilteredTransactions(userId, filters) {
-        const { data } = await this.getTransactionsPaginated(userId, {
-            ...filters,
-            page: 1,
-            perPage: 10000
-        });
-        return data;
-    }
+    async exportFilteredTransactions(userId,filters){return this.readTransactions(userId,filters);},
+
 };

@@ -12,6 +12,7 @@ const Auth = {
      * Текущая сессия
      */
     currentSession: null,
+    _authVersion: 0,
 
     /**
      * Инициализация авторизации
@@ -40,7 +41,7 @@ const Auth = {
         }
 
         // Слушаем изменения авторизации
-        supabase.auth.onAuthStateChange((event, session) => {
+        db.auth.onAuthStateChange((event, session) => {
             console.log('Auth state changed:', event);
 
             // Supabase не рекомендует выполнять другие клиентские запросы
@@ -59,23 +60,30 @@ const Auth = {
 
     async handleAuthStateChange(event, session) {
         if (event === 'SIGNED_IN' && session) {
+            // Focus/token refresh can repeat SIGNED_IN; keep the open form intact.
+            if(this.currentUser?.id===session.user.id && this.currentUser.profile){this.currentSession=session;return;}
+            const version=++this._authVersion;
             this.currentUser = session.user;
             this.currentSession = session;
 
             try {
                 const profile = await API.getOrCreateProfile(session.user);
+                if(version!==this._authVersion)return;
                 this.currentUser.profile = profile;
                 Storage.setProfileCache(session.user.id, profile);
             } catch (error) {
                 console.error('Error fetching profile after sign in:', error);
             }
 
-            App.showApp();
+            if(version===this._authVersion)App.showApp();
         } else if (event === 'SIGNED_OUT') {
+            ++this._authVersion;
             this.currentUser = null;
             this.currentSession = null;
             Storage.clearMyFinCache();
             App.showLogin();
+        } else if (event === 'TOKEN_REFRESHED' && session) {
+            this.currentSession=session;
         }
     },
 
@@ -85,7 +93,7 @@ const Auth = {
     async signInWithGoogle() {
         console.log('Auth.signInWithGoogle called');
         try {
-            const { data, error } = await supabase.auth.signInWithOAuth({
+            const { data, error } = await db.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
                     redirectTo: window.location.origin + window.location.pathname,
@@ -101,7 +109,6 @@ const Auth = {
                 throw error;
             }
             
-            console.log('OAuth redirect URL:', data?.url);
             // Перенаправление произойдёт автоматически
         } catch (error) {
             console.error('Google sign in error:', error);

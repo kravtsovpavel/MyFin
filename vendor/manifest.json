@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Chart.js",
+    "version": "4.6.2",
+    "file": "chart-4.6.2.umd.js",
+    "source": "https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.js",
+    "sha256": "6dfb08548aaa3dd2792d8614d087f2f9c69be841b2e21127ccf400f9c66e9619"
+  },
+  {
+    "name": "Supabase JS",
+    "version": "2.119.2",
+    "file": "supabase-2.119.2.js",
+    "source": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js",
+    "sha256": "8816af04d9915dbba1882d6f84f0b402dc40268063a63d9c66d24f52f371c263"
+  },
+  {
+    "name": "SheetJS",
+    "version": "0.20.3",
+    "file": "xlsx-0.20.3.full.min.js",
+    "source": "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+    "sha256": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
+  }
+]

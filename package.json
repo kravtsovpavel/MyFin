@@ -1,0 +1,11 @@
+{
+  "name": "myfin",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/regression.test.js && node tests/graphite.test.cjs",
+    "check": "node tools/check.cjs",
+    "build": "node tools/build.cjs"
+  },
+  "engines": { "node": ">=24" }
+}

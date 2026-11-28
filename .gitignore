@@ -27,12 +27,26 @@ npm-debug.log*
 
 # Node modules (если будет использоваться npm)
 node_modules/
-package-lock.json
-yarn.lock
 
 # Сборки
 dist/
 build/
+.site/
 
 # Скриншоты (не нужны в репозитории)
 *.png
+
+# Credentials and local tools
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.qwen/
+.audit/
+playwright-report/
+test-results/
+# Production app icons
+!assets/*.png

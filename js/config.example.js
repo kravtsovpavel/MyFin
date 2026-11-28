@@ -11,7 +11,7 @@ const SUPABASE_CONFIG = {
 };
 
 // Инициализация Supabase клиента
-const supabase = window.supabase.createClient(
+const db = window.supabase.createClient(
     SUPABASE_CONFIG.url,
     SUPABASE_CONFIG.anonKey
 );

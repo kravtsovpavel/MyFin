@@ -81,14 +81,17 @@ const Router = {
      * @param {string} currentRoute - текущий маршрут
      */
     updateNavActive(currentRoute) {
+        const activeRoute = currentRoute === 'categories' ? 'settings' : currentRoute;
         // Top nav
         document.querySelectorAll('.top-nav .nav-link').forEach(link => {
-            link.classList.toggle('active', link.dataset.page === currentRoute);
+            link.classList.toggle('active', link.dataset.page === activeRoute);
+            if (link.dataset.page === activeRoute) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
         });
 
         // Bottom nav
         document.querySelectorAll('.bottom-nav .bottom-nav-item').forEach(item => {
-            item.classList.toggle('active', item.dataset.page === currentRoute);
+            item.classList.toggle('active', item.dataset.page === activeRoute);
+            if (item.dataset.page === activeRoute) item.setAttribute('aria-current','page'); else item.removeAttribute('aria-current');
         });
     },
 
@@ -97,6 +100,10 @@ const Router = {
      * @param {string} pageName - название страницы
      */
     async renderPage(pageName) {
+        App.closeModal();
+        CustomDatePicker.destroy('filter-date-from-picker');
+        CustomDatePicker.destroy('filter-date-to-picker');
+        window.scrollTo({top:0,behavior:'instant'});
         console.log(`[Router] Rendering page: ${pageName}`);
         const mainContent = document.getElementById('main-content');
 
@@ -123,7 +130,7 @@ const Router = {
                 <div class="text-center">
                     <p class="text-expense">Ошибка загрузки страницы</p>
                     <p class="text-secondary text-sm" style="margin-top: 8px;">${Utils.escapeHtml(error.message)}</p>
-                    <button class="btn btn-primary mt-md" onclick="Router.handleRoute()">Обновить</button>
+                    <button class="btn btn-primary mt-md" data-action="retry-route">Обновить</button>
                 </div>
             `;
         }

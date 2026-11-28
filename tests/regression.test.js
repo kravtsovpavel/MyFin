@@ -11,7 +11,7 @@ function read(relativePath) {
 
 function loadApi(supabase) {
     const context = {
-        supabase,
+        db: supabase,
         APP_CONFIG: { TRANSACTIONS_PER_PAGE: 25 },
         TRANSACTION_TYPE: { INCOME: 'income', EXPENSE: 'expense' },
         console
