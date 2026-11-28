@@ -1,0 +1,115 @@
+/* Calendar follows the approved Graphite layout and shared navigation shell. */
+body:has(.calendar-page) {
+    --income:#86d8ad;--expense:#f49384;--text-primary:#f3f4f7;
+    --text-secondary:#c2ccda;--border:#43515e;
+    background:radial-gradient(ellipse at 42% 0%,#26313b 0%,#1c252e 45%,#141c25 100%);
+    background-attachment:fixed;
+}
+body:has(.calendar-page) .main-content {max-width:1288px;padding:20px 24px 48px;}
+.calendar-page {min-width:0;line-height:1.35;}
+.calendar-page h1,.calendar-page h2,.calendar-page h3 {font-family:'Golos Text',system-ui,sans-serif;font-weight:700;letter-spacing:-.025em;}
+.calendar-page .calendar-header {display:flex;justify-content:flex-start;align-items:center;gap:40px;margin:0 0 22px;}
+.calendar-page .calendar-title {font-size:38px;line-height:1.2;margin:0;}
+.calendar-page .calendar-controls {display:flex;align-items:center;gap:14px;}
+.calendar-page .calendar-nav-btn {display:flex;align-items:center;justify-content:center;width:46px;min-width:46px;height:44px;padding:0;font-size:32px;line-height:1;box-shadow:none;background:linear-gradient(115deg,#2b3742,#222d36);}
+.calendar-page #calendar-today {min-height:44px;padding:8px 24px;font-size:17px;background:linear-gradient(115deg,#2b3742,#222d36);}
+.calendar-page .calendar-layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;align-items:start;}
+.calendar-page .card,.calendar-page .summary-card {min-width:0;margin:0;border:1px solid var(--border);border-radius:11px;background:linear-gradient(115deg,#28333e,#202a33);box-shadow:inset 0 1px 0 #ffffff03;}
+.calendar-page .calendar-card {padding:0;overflow:hidden;}
+.calendar-page .calendar-grid {padding:0;gap:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:44px;grid-auto-rows:90px;border:0;border-radius:0;background:transparent;box-shadow:none;}
+.calendar-page .calendar-weekday {display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;padding:0;border-bottom:1px solid var(--border);color:var(--text-primary);background:#ffffff02;}
+.calendar-page .calendar-day {display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;min-height:0;height:90px;padding:9px 3px;gap:3px;border:0;border-right:1px solid var(--border);border-bottom:1px solid var(--border);border-radius:0;background:transparent;box-shadow:none;text-align:center;}
+.calendar-page .calendar-day:nth-child(7n) {border-right:0;}
+.calendar-page .calendar-day:nth-last-child(-n+7) {border-bottom:0;}
+.calendar-page .calendar-day:hover:not(.empty) {background:#8ea8e80d;}
+.calendar-page .calendar-day.empty {background:#131c2429;opacity:1;color:#8795ac;}
+.calendar-page .calendar-day.today:not(.selected) .calendar-day-number {color:#a6b7ff;}
+.calendar-page .calendar-day.selected {background:#8ea8e80c;box-shadow:inset 0 0 0 2px #8d9fff;border-radius:9px;}
+.calendar-page .calendar-day-number {font-family:'Golos Text',system-ui,sans-serif;font-size:23px;line-height:1.2;font-weight:600;margin-bottom:3px;}
+.calendar-page .calendar-day-income,.calendar-page .calendar-day-expense {display:block;max-width:100%;font-size:13px;line-height:1.15;font-weight:600;letter-spacing:-.3px;white-space:nowrap;}
+.calendar-page .calendar-day-income {color:var(--income);}
+.calendar-page .calendar-day-expense {color:var(--expense);}
+.calendar-page .calendar-money-full {display:inline;}
+.calendar-page .calendar-money-short {display:none;}
+.calendar-page .calendar-detail {height:calc(46px + var(--calendar-weeks)*90px);padding:22px 20px;display:flex;flex-direction:column;min-height:0;}
+.calendar-page .day-summary-title {font-size:25px;line-height:1.25;margin:0 0 18px;flex-shrink:0;}
+.calendar-page .day-totals {display:flex;flex-direction:column;gap:6px;margin:0 0 20px;flex-shrink:0;}
+.calendar-page .day-totals>div {display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--border);padding-bottom:6px;}
+.calendar-page .day-totals small {font-size:16px;color:var(--text-primary);}
+.calendar-page .day-totals strong {font-size:25px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.calendar-page .calendar-operations-heading {font-size:20px;line-height:1.2;margin:0 0 8px;flex-shrink:0;}
+.calendar-page .calendar-detail .transaction-list {flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 4px 0 0;border:0;border-radius:0;background:transparent;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#586777 transparent;}
+.calendar-page .transaction-item {grid-template-columns:42px minmax(0,1fr) auto;gap:4px 10px;padding:15px 0;}
+.calendar-page .transaction-item .category-icon {width:42px;height:42px;grid-row:1 / 3;}
+.calendar-page .transaction-category {font-size:15px;line-height:1.25;overflow:visible;text-overflow:clip;}
+.calendar-page .transaction-amount {font-size:17px;line-height:1.25;}
+.calendar-page .transaction-comment {font-size:13px;line-height:1.3;margin:0;}
+.calendar-page .transaction-date {display:none;}
+.calendar-page .empty-state {font-size:14px;padding:25px 0;color:var(--text-secondary);}
+.calendar-page .calendar-detail .btn {flex-shrink:0;width:100%;min-height:46px;margin:18px 0 0;font-size:19px;font-weight:600;background:linear-gradient(105deg,#79cfa1,#8bdcb3);color:#173329;}
+.calendar-page .calendar-month-summary {display:grid;grid-template-columns:1.1fr repeat(3,minmax(0,1fr));align-items:center;gap:0;margin-top:20px;padding:20px 24px;}
+.calendar-page .calendar-month-summary>div {min-width:0;padding:0 24px;border-left:1px solid #52606d;}
+.calendar-page .calendar-month-summary>div:first-child {padding-left:0;border-left:0;}
+.calendar-page .calendar-month-summary>div:last-child {padding-right:0;}
+.calendar-page .calendar-summary-heading h2 {font-size:22px;line-height:1.2;margin:0 0 5px;}
+.calendar-page .calendar-summary-heading p {font-size:13px;color:var(--text-secondary);margin:0;}
+.calendar-page .calendar-month-summary .label {font-size:14px;color:var(--text-secondary);margin-bottom:5px;}
+.calendar-page .calendar-month-summary .value {font-size:clamp(22px,2.3vw,30px);line-height:1.2;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;}
+@media(min-width:768px) and (max-width:1100px) {
+    .calendar-page .calendar-layout {grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:14px;}
+    .calendar-page .calendar-day-income,.calendar-page .calendar-day-expense {font-size:11px;}
+    .calendar-page .calendar-money-full {display:none;}
+    .calendar-page .calendar-money-short {display:inline;}
+    .calendar-page .calendar-detail {padding:18px 14px;}
+    .calendar-page .transaction-item {grid-template-columns:34px minmax(0,1fr) auto;gap:4px 7px;}
+    .calendar-page .transaction-item .category-icon {width:34px;height:34px;}
+    .calendar-page .transaction-category {font-size:13px;}
+    .calendar-page .transaction-amount {font-size:14px;}
+    .calendar-page .calendar-month-summary {padding:18px 16px;}
+    .calendar-page .calendar-month-summary>div {padding-inline:12px;}
+    .calendar-page .calendar-month-summary .value {font-size:22px;}
+    .calendar-page .calendar-summary-heading h2 {font-size:19px;}
+}
+@media(max-width:767px) {
+    body:has(.calendar-page) .main-content {padding:calc(64px + env(safe-area-inset-top)) 14px calc(94px + env(safe-area-inset-bottom));}
+    .calendar-page .calendar-header {display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+    .calendar-page .calendar-title {font-size:27px;line-height:1.2;text-align:center;}
+    .calendar-page .calendar-controls {display:flex;justify-content:space-between;gap:14px;width:100%;}
+    .calendar-page .calendar-nav-btn {width:42px;min-width:42px;min-height:38px;height:38px;font-size:29px;}
+    .calendar-page #calendar-today {min-height:38px;font-size:16px;padding:6px 22px;}
+    .calendar-page .calendar-layout {grid-template-columns:1fr;gap:10px;}
+    .calendar-page .calendar-grid {grid-template-rows:30px;grid-auto-rows:60px;}
+    .calendar-page .calendar-weekday {font-size:13px;}
+    .calendar-page .calendar-day {height:60px;padding:5px 1px;gap:2px;}
+    .calendar-page .calendar-day-number {font-size:16px;line-height:1.15;margin-bottom:0;}
+    .calendar-page .calendar-day-income,.calendar-page .calendar-day-expense {display:block;font-size:11px;line-height:1.15;letter-spacing:-.4px;}
+    .calendar-page .calendar-money-full {display:none;}
+    .calendar-page .calendar-money-short {display:inline;}
+    .calendar-page .calendar-detail {height:auto;max-height:none;padding:13px;}
+    .calendar-page .day-summary-title {font-size:23px;margin-bottom:9px;}
+    .calendar-page .day-totals {gap:3px;margin-bottom:12px;}
+    .calendar-page .day-totals>div {padding-bottom:4px;}
+    .calendar-page .day-totals small {font-size:14px;}
+    .calendar-page .day-totals strong {font-size:21px;}
+    .calendar-page .calendar-operations-heading {font-size:17px;margin-bottom:4px;}
+    .calendar-page .calendar-detail .transaction-list {flex:none;max-height:350px;}
+    .calendar-page .transaction-item {grid-template-columns:36px minmax(0,1fr) auto;gap:3px 8px;padding:10px 0;}
+    .calendar-page .transaction-item .category-icon {width:36px;height:36px;}
+    .calendar-page .transaction-category {font-size:14px;}
+    .calendar-page .transaction-amount {font-size:15px;}
+    .calendar-page .transaction-comment {font-size:12px;}
+    .calendar-page .calendar-detail .btn {min-height:42px;font-size:17px;margin-top:12px;}
+    .calendar-page .calendar-month-summary {display:flex;flex-direction:column;gap:5px;margin-top:10px;padding:13px;align-items:stretch;}
+    .calendar-page .calendar-month-summary>div {border:0;padding:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+    .calendar-page .calendar-month-summary .calendar-summary-heading {border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:3px;}
+    .calendar-page .calendar-summary-heading h2 {font-size:19px;margin:0;}
+    .calendar-page .calendar-summary-heading p {font-size:11px;}
+    .calendar-page .calendar-month-summary .label {font-size:14px;margin:0;}
+    .calendar-page .calendar-month-summary .value {font-size:20px;}
+}
+@media(max-width:359px) {
+    body:has(.calendar-page) .main-content {padding-inline:10px;}
+    .calendar-page .calendar-day-income,.calendar-page .calendar-day-expense {font-size:10px;}
+    .calendar-page .transaction-category {font-size:13px;}
+    .calendar-page .transaction-amount {font-size:14px;}
+}
