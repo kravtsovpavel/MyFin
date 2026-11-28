@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "test": "node tests/regression.test.js && node tests/graphite.test.cjs",
+    "test": "node tests/regression.test.js && node tests/graphite.test.cjs && node tests/analytics-view.test.cjs",
     "check": "node tools/check.cjs",
     "build": "node tools/build.cjs"
   },
