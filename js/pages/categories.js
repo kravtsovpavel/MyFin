@@ -13,25 +13,26 @@ async function renderCategories() {
 ${UI.pageHeader("Категории")}
 
         <div class="categories-page">
-            <div class="flex justify-between items-center mb-lg">
-                <a href="#/settings" class="btn btn-secondary">← Настройки</a><button id="add-category-btn" class="btn btn-primary">+ Категория</button>
+            <div class="categories-toolbar">
+                <a href="#/settings" class="btn btn-secondary categories-back">← Настройки</a>
+                <button id="add-category-btn" class="btn btn-primary">${UI.icon('plus')}<span>Категория</span></button>
             </div>
 
             <div class="categories-columns"><!-- Доходы -->
-            <div class="category-section">
-                <h3 class="category-section-title">Доходы <span id="income-category-count" class="category-count"></span></h3>
+            <section class="category-section">
+                <h2 class="category-section-title">Доходы <span id="income-category-count" class="category-count"></span></h2>
                 <div id="income-categories-list" class="categories-list">
                     <div class="text-center text-secondary py-lg">Загрузка...</div>
                 </div>
-            </div>
+            </section>
 
             <!-- Расходы -->
-            <div class="category-section">
-                <h3 class="category-section-title">Расходы <span id="expense-category-count" class="category-count"></span></h3>
+            <section class="category-section">
+                <h2 class="category-section-title">Расходы <span id="expense-category-count" class="category-count"></span></h2>
                 <div id="expense-categories-list" class="categories-list">
                     <div class="text-center text-secondary py-lg">Загрузка...</div>
                 </div>
-            </div></div>
+            </section></div>
         </div>
     `;
 
@@ -102,22 +103,24 @@ function renderCategoryList(containerId, categories, userId) {
         return;
     }
 
-    container.innerHTML = categories.map(cat => `
-        <div class="category-item">
+    container.innerHTML = categories.map(cat => {
+        const name = Utils.escapeHtml(cat.name);
+        return `
+        <article class="category-item">
             <div class="category-item-info">
-                ${UI.categoryIcon(cat)}<span class="category-name">${Utils.escapeHtml(cat.name)}</span>
+                ${UI.categoryIcon(cat)}<span class="category-name">${name}</span>
             </div>
             <div class="category-item-actions">
-                <button class="category-action-btn edit-category" data-id="${cat.id}">Изм.</button>
-                <button class="category-action-btn delete-category" data-id="${cat.id}">Удал.</button>
+                <button type="button" class="category-action-btn edit-category" data-id="${Utils.escapeHtml(cat.id)}" aria-label="Редактировать категорию «${name}»" title="Редактировать">${UI.icon('edit')}</button>
+                <button type="button" class="category-action-btn delete-category" data-id="${Utils.escapeHtml(cat.id)}" aria-label="Удалить категорию «${name}»" title="Удалить">${UI.icon('trash')}</button>
             </div>
-        </div>
-    `).join('');
+        </article>
+    `;}).join('');
 
     // Обработчики
     container.querySelectorAll('.edit-category').forEach(btn => {
         btn.addEventListener('click', (e) => {
-            const categoryId = e.target.dataset.id;
+            const categoryId = btn.dataset.id;
             const category = categories.find(c => c.id === categoryId);
             if (category) {
                 showCategoryModal(userId, category);
@@ -127,7 +130,7 @@ function renderCategoryList(containerId, categories, userId) {
 
     container.querySelectorAll('.delete-category').forEach(btn => {
         btn.addEventListener('click', async (e) => {
-            const categoryId = e.target.dataset.id;
+            const categoryId = btn.dataset.id;
             const category = categories.find(c => c.id === categoryId);
             if (category) {
                 await showDeleteCategoryConfirm(category, userId);

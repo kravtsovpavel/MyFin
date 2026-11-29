@@ -54,6 +54,8 @@ const UI = {
         settings: '<path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3H9Z"/><circle cx="12" cy="12" r="3"/>',
         search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/>',
         plus: '<path d="M12 4v16M4 12h16"/>',
+        edit: '<path d="m4 16-1 5 5-1L19 9l-4-4L4 16Zm10-10 4 4"/>',
+        trash: '<path d="M4 7h16m-10 4v6m4-6v6M9 7V4h6v3m-9 0 1 14h10l1-14"/>',
         download: '<path d="M12 2v14m-5-5 5 5 5-5M3 16v6h18v-6"/>'
     },
     labels: { basket:'Продукты',car:'Авто',home:'Дом',briefcase:'Работа',coins:'Сбережения',gift:'Подарки',health:'Здоровье',school:'Образование',wifi:'Связь',food:'Питание',bus:'Транспорт',tag:'Бирка',fuel:'Топливо',shirt:'Одежда',plane:'Путешествия',pet:'Животные',sport:'Спорт',tools:'Ремонт',phone:'Телефон',film:'Развлечения',coffee:'Кофе',shield:'Налоги',heart:'Забота',wallet:'Кошелёк',refresh:'Кэшбэк',droplet:'Коммунальные услуги',leaf:'Природа',smoke:'Привычки',chart:'Проекты',bag:'Покупки',bed:'Жильё и отели',monitor:'Техника',bank:'Банк',receipt:'Счета и чеки',percent:'Проценты',book:'Книги',music:'Музыка',baby:'Дети',globe:'Мир',lightbulb:'Идеи',layers:'Слои',grid:'Разделы',star:'Звезда',circle:'Круг',square:'Квадрат',diamond:'Ромб',flag:'Флаг',puzzle:'Пазл' },
