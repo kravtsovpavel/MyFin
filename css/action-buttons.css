@@ -1,5 +1,8 @@
 /* Shared filled income/expense actions. SVG symbols inherit the text colour. */
 .btn-income,.btn-expense,.quick-action-btn.primary,.quick-action-btn.danger {
-    color:#fff;
     font-weight:700;
 }
+.btn-income,.quick-action-btn.primary {color:#172c25;}
+.btn-expense,.quick-action-btn.danger {color:#332423;}
+.btn-income .ui-icon,.btn-expense .ui-icon,
+.quick-action-btn.primary .ui-icon,.quick-action-btn.danger .ui-icon {stroke-width:2.5;}

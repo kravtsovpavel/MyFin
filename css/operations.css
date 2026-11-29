@@ -11,7 +11,7 @@ body:has(.transactions-page) .main-content {max-width:1288px;padding:20px 24px 4
 .transactions-page .page-heading h1 {font-size:34px;line-height:1.2;margin:0;}
 .transactions-page .page-actions,.transactions-page .operations-desktop-exports {display:flex;align-items:center;gap:12px;}
 .transactions-page .page-actions .btn {min-height:44px;font-size:16px;padding:9px 18px;}
-.transactions-page #add-transaction-btn {font-weight:700;background:linear-gradient(105deg,#79cfa1,#8bdcb3);color:#fff;}
+.transactions-page #add-transaction-btn {font-weight:700;background:linear-gradient(105deg,#79cfa1,#8bdcb3);color:#173329;}
 .transactions-page .operations-mobile-exports {display:none;}
 .transactions-page .operations-filterbar {display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,2.6fr);align-items:start;gap:14px;margin-bottom:22px;}
 .transactions-page .operations-toolbar {display:block;margin:0;min-width:0;}
