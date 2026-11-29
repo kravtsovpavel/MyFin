@@ -5,9 +5,9 @@ async function renderDashboard() {
     const asOf = new Date().toLocaleDateString('ru-RU', {day:'numeric',month:'long'});
     root.innerHTML = `<div class="dashboard-page"><header class="home-heading"><div class="home-period"><h1>${Utils.getMonthName(month)} ${year}</h1><p>${asOf}</p></div><div class="page-actions"><button id="add-income-btn" class="btn btn-income"><span aria-hidden="true">+</span> Доход</button><button id="add-expense-btn" class="btn btn-expense"><span aria-hidden="true">−</span> Расход</button></div></header>
         <div class="dashboard-summary"><section class="summary-card home-metrics" aria-label="Итоги месяца"><div class="home-totals">
-          <div><div class="label">Доходы</div><div id="income-amount" class="value income">—</div></div>
-          <div><div class="label">Расходы</div><div id="expense-amount" class="value expense">—</div></div>
-          <div class="home-balance"><div class="label">Итог месяца</div><div id="balance-amount" class="value">—</div></div></div><div class="home-comparison" id="home-comparison" aria-hidden="true"></div></section>
+          <div><div class="label">Доходы</div><div id="income-amount" class="value income">…</div></div>
+          <div><div class="label">Расходы</div><div id="expense-amount" class="value expense">…</div></div>
+          <div class="home-balance"><div class="label">Итог месяца</div><div id="balance-amount" class="value">…</div></div></div><div class="home-comparison" id="home-comparison" aria-hidden="true"></div></section>
           <section id="budget-section" class="budget-card" aria-label="Месячный бюджет"></section></div>
         <h2 class="home-detail-title">Детализация за ${Utils.getMonthName(month).toLowerCase()}</h2>
         <div class="dashboard-details"><div class="dashboard-left"><section id="income-breakdown" class="card detail-panel dashboard-income"></section>
