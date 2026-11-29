@@ -9,7 +9,7 @@ async function renderCategories() {
     const mainContent = document.getElementById('main-content');
     const userId = Auth.getUserId();
 
-    mainContent.innerHTML = `
+    mainContent.innerHTML = `<div class="categories-route">
 ${UI.pageHeader("Категории")}
 
         <div class="categories-page">
@@ -33,7 +33,7 @@ ${UI.pageHeader("Категории")}
                     <div class="text-center text-secondary py-lg">Загрузка...</div>
                 </div>
             </section></div>
-        </div>
+        </div></div>
     `;
 
     // Загружаем категории
