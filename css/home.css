@@ -24,8 +24,8 @@ body:has(.dashboard-page) .main-content {
 .dashboard-page .home-period h1 {font-size:34px;line-height:1.15;margin:0;white-space:nowrap;}
 .dashboard-page .home-period p {font-size:14px;color:var(--text-secondary);padding-left:20px;border-left:1px solid #65717d;white-space:nowrap;}
 .dashboard-page .page-actions {gap:12px;flex-wrap:nowrap;}
-.dashboard-page .page-actions .btn {min-width:156px;min-height:46px;padding:8px 20px;font-size:18px;font-weight:600;border-radius:10px;}
-.dashboard-page .page-actions .btn span {font-size:27px;line-height:1;font-weight:400;}
+.dashboard-page .page-actions .btn {min-width:156px;min-height:46px;padding:8px 20px;font-size:18px;font-weight:700;border-radius:10px;color:#fff;}
+.dashboard-page .page-actions .btn span {font-size:27px;line-height:1;font-weight:600;}
 .dashboard-page .btn-income {background:linear-gradient(100deg,#88dbb0,#7fcda6);}
 .dashboard-page .btn-expense {background:linear-gradient(100deg,#f49989,#ef8c7d);}
 .dashboard-page .summary-card,.dashboard-page .budget-card,.dashboard-page .detail-panel,.dashboard-page .transactions-section {
